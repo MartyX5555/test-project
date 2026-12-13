@@ -24,9 +24,9 @@ do
 		|__________________________________________________________________________________________________________________________________________
 	]]
 
-	-- Types are checked first if they exist as real types
-	-- the Name of it must be a string
-	-- accepted value formats: number, strings, vectors, angles, Colors.
+	-- Every value received here comes from the client, so it must be treated as untrusted.
+	-- Accepted value formats: finite numbers, short strings, vectors and angles.
+	-- The limits are defined in ace_loader.lua
 
 	local Whitelist = {
 		number = true,
@@ -36,20 +36,37 @@ do
 		--Color = true, -- not exactly tables, but colors. See code below and https://wiki.facepunch.com/gmod/Global.type
 	}
 
+	local Buckets = {} -- Rate limit state per player
+	local Warned = {} -- Players whose rejected values were already reported
+
 	local function getTruetype(value)
 		if IsColor(value) then return "Color" end
 		return type(value)
 	end
 
-	local function CheckValues( data )
-		if not isstring(data.Type) then return false end
-		if not (isstring(data.Name) or isnumber(data.Name)) then return false end
-		if not Whitelist[getTruetype(data.Value)] then return false end
-		return true
+	local function IsFinite( number )
+		return number > -math.huge and number < math.huge -- NaN fails both comparisons
+	end
+
+	local function IsValidValue( value )
+		local Type = getTruetype(value)
+		if not Whitelist[Type] then return false end
+
+		if Type == "number" then return IsFinite(value) end
+		if Type == "string" then return #value <= ACE.MenuMaxStringLength end
+		if Type == "Vector" then return IsFinite(value.x) and IsFinite(value.y) and IsFinite(value.z) end
+
+		return IsFinite(value.p) and IsFinite(value.y) and IsFinite(value.r)
+	end
+
+	local function IsValidName( name )
+		if isnumber(name) then return IsFinite(name) end
+		return isstring(name) and #name <= ACE.MenuMaxStringLength
 	end
 
 	local function CreateNetworkContainer( ply )
 		ACE.Network[ply] = ACE.Network[ply] or {}
+		return ACE.Network[ply]
 	end
 
 	local function GetNetworkContainer( ply )
@@ -62,36 +79,110 @@ do
 
 	local function RemoveNetworkContainer( ply )
 		ACE.Network[ply] = nil
+		Buckets[ply] = nil
+		Warned[ply] = nil
+	end
+
+	-- Token bucket: allows short bursts while limiting the sustained amount of messages.
+	local function TakeToken( ply )
+		local Now = SysTime()
+		local Bucket = Buckets[ply]
+
+		if not Bucket then
+			Bucket = { Tokens = ACE.MenuMessageBurst, Time = Now }
+			Buckets[ply] = Bucket
+		end
+
+		Bucket.Tokens = math.min(Bucket.Tokens + (Now - Bucket.Time) * ACE.MenuMessageRate, ACE.MenuMessageBurst)
+		Bucket.Time = Now
+
+		if Bucket.Tokens < 1 then return false end
+
+		Bucket.Tokens = Bucket.Tokens - 1
+
+		return true
+	end
+
+	-- Checks made before reading anything from the message
+	local function CanReceive( len, ply )
+		if not IsValid(ply) then return false end
+		if len > ACE.MenuMaxMessageSize * 8 then return false end
+		return TakeToken(ply)
+	end
+
+	local function CountEntries( Network )
+		local Count = 0
+
+		for _, Group in pairs(Network) do
+			for _, value in pairs(Group) do
+				if istable(value) then
+					Count = Count + table.Count(value) + 1
+				else
+					Count = Count + 1
+				end
+			end
+		end
+
+		return Count
+	end
+
+	-- Stores one value. Returns false if it was rejected.
+	local function StoreValue( Network, group, tablename, name, value )
+		if not ACE.MenuGroups[group] then return false end
+		if tablename and not IsValidName(tablename) then return false end
+		if not IsValidName(name) or not IsValidValue(value) then return false end
+
+		local Target = Network[group]
+		local SubTable = tablename and Target and Target[tablename]
+
+		-- A table cannot replace a value, and a value cannot replace a table
+		if SubTable ~= nil and not istable(SubTable) then return false end
+		if tablename then Target = SubTable end
+
+		local Current
+		if Target then Current = Target[name] end
+		if istable(Current) then return false end
+		if Current == nil and CountEntries(Network) >= ACE.MenuMaxEntries then return false end
+
+		Network[group] = Network[group] or {}
+
+		if tablename then
+			Network[group][tablename] = Network[group][tablename] or {}
+			Network[group][tablename][name] = value
+		else
+			Network[group][name] = value
+		end
+
+		return true
 	end
 
 	net.Receive( "ACE_Network_Edit", function(len, ply)
-		if not IsValid(ply) then RemoveNetworkContainer(ply) return end
+		if not CanReceive(len, ply) then return end
 
-		local Network = GetNetworkContainer( ply )
-		local Content = net.ReadData(len / 8)
-		local Decompress = util.Decompress(Content)
-		local data = util.JSONToTable(Decompress)
+		local Network = CreateNetworkContainer( ply )
+		local Count = math.min(net.ReadUInt(8), ACE.MenuMaxBatch)
+		local Rejected = false
 
-		if CheckValues( data ) then
-			local group = data.Type
-			local name = data.Name
-			local value = data.Value
+		for _ = 1, Count do
+			local group = net.ReadString()
+			local tablename = net.ReadBool() and net.ReadString() or nil
+			local name = net.ReadType()
+			local value = net.ReadType()
 
-			-- ooof, i need to avoid this. Its cursed.
-			Network[group] = Network[group] or {}
-			if data.Table then
-				Network[group][data.Table] = Network[group][data.Table] or {}
-				Network[group][data.Table][name] = value
-			else
-				Network[group][name] = value
+			if not StoreValue( Network, group, tablename, name, value ) then
+				Rejected = true
 			end
-		else
-			ErrorNoHaltWithStack("A networked variable didnt pass the test. Please ensure its not sending restricted value types!")
+		end
+
+		-- Reported only once per player, so a malicious client cannot flood the console
+		if Rejected and not Warned[ply] then
+			Warned[ply] = true
+			ErrorNoHaltWithStack("A networked variable from " .. tostring(ply) .. " didnt pass the test. Please ensure its not sending restricted value types!")
 		end
 	end)
 
-	net.Receive( "ACE_Network_Removal", function(_, ply)
-		if not IsValid(ply) then RemoveNetworkContainer(ply) return end
+	net.Receive( "ACE_Network_Removal", function(len, ply)
+		if not CanReceive(len, ply) then return end
 
 		local Mode = net.ReadString()
 
@@ -101,13 +192,15 @@ do
 			local name
 
 			if nametype == "number" then
-				name = net.ReadFloat(name)
+				name = net.ReadFloat()
 			elseif nametype == "string" then
-				name = net.ReadString(name)
+				name = net.ReadString()
 			end
 
+			if name == nil then return end
+
 			local NetworkData = GetNetworkContainer( ply )
-			if NetworkData[group] and NetworkData[group][name] then
+			if NetworkData and NetworkData[group] and NetworkData[group][name] then
 				NetworkData[group][name] = nil
 				NetworkData[group] = next(NetworkData[group]) and NetworkData[group] or nil
 			end

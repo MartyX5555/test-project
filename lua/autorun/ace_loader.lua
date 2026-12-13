@@ -51,6 +51,17 @@ ACE.FuelRate                    = 5						-- multiplier for fuel usage, 1.0 is ap
 ACE.ElecRate                    = 1						-- multiplier for electrics								--BEFORE to balance: 0.458
 ACE.TankVolumeMul               = 1						-- multiplier for fuel tank capacity, 1.0 is approx real world
 
+---------------------------------- Menu network config ----------------------------------
+
+ACE.MenuSendDelay               = 0.1					-- Seconds the client queues menu values before sending them together
+ACE.MenuMaxBatch                = 64					-- Maximum values per message. Cannot exceed 255
+ACE.MenuMaxMessageSize          = 8192					-- Maximum size in bytes of a menu message accepted by the server
+ACE.MenuMessageBurst            = 40					-- Menu messages a player can send at once
+ACE.MenuMessageRate             = 20					-- Menu messages per second a player regains after a burst
+ACE.MenuMaxEntries              = 256					-- Maximum values the server stores per player
+ACE.MenuMaxStringLength         = 256					-- Maximum length of a networked string
+ACE.MenuGroups                  = { Global = true, Data = true }	-- Value groups the server accepts
+
 ---------------------------------- Ammo Crate config ----------------------------------
 
 ACE.CrateMaximumSize            = 250
