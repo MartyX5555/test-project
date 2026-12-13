@@ -24,10 +24,19 @@ do
 		| ACE.MenuDestroy():
 		| - Destroys all the networked data you have sent. Useful when the menu needs to be reseted.
 		|
-		| Values are not sent immediately: they are queued and sent together after ACE.MenuSendDelay seconds.
-		| If the same value changes several times in that window, only the last one is sent.
+		| HOW VALUES TRAVEL:
+		| 1. Queue: the two send functions do not send anything, they store the value in a queue.
+		|    If the same value changes again before being sent, only the last one is kept.
+		| 2. Wait: ACE.MenuSendDelay seconds later the queue is sent, unless the left mouse button is still held
+		|    (dragging a slider, for example). In that case it keeps waiting until the button is released.
+		| 3. Force: closing the spawn or context menu, or deleting a value, sends the queue right away.
+		| 4. Send: all the queued values travel together, split in several messages only if they are too big.
+		|
+		| This only keeps the traffic of a normal client low. The server applies its own limits (sv_menu_network.lua).
 		|________________________________________________________________________________________________________________________________________
 	]]
+
+	--=====================[ STATE ]=====================--
 
 	-- Queued values, in the order they were first queued. PendingIndex maps a value key to its position.
 	local Pending = {}
@@ -42,6 +51,8 @@ do
 		if IsColor(value) then return "Color" end
 		return type(value)
 	end
+
+	--=====================[ SENDING ]=====================--
 
 	local function ClearQueue()
 		Pending = {}
@@ -98,6 +109,24 @@ do
 		end
 	end
 
+	--=====================[ WHEN TO SEND ]=====================--
+
+	-- Runs when the delay ends. While the player holds the mouse the value can still change, so we wait.
+	local function FlushWhenReleased()
+		if input.IsMouseDown( MOUSE_LEFT ) then
+			timer.Create( TimerName, ACE.MenuSendDelay, 1, FlushWhenReleased )
+			return
+		end
+
+		ACE.MenuFlush()
+	end
+
+	-- The tool can only be fired once the menus are closed, so the server must have the latest values by then.
+	hook.Add( "OnSpawnMenuClose", "ACE_MenuNetworkFlush", ACE.MenuFlush )
+	hook.Add( "OnContextMenuClose", "ACE_MenuNetworkFlush", ACE.MenuFlush )
+
+	--=====================[ QUEUE ]=====================--
+
 	local function Queue( group, tablename, name, value )
 		if value == nil then return end
 
@@ -112,13 +141,11 @@ do
 		Pending[Index] = { Group = group, Table = tablename, Name = name, Value = value }
 
 		if not timer.Exists( TimerName ) then
-			timer.Create( TimerName, ACE.MenuSendDelay, 1, ACE.MenuFlush )
+			timer.Create( TimerName, ACE.MenuSendDelay, 1, FlushWhenReleased )
 		end
 	end
 
-	-- The tool can only be fired once the menus are closed, so the server must have the latest values by then.
-	hook.Add( "OnSpawnMenuClose", "ACE_MenuNetworkFlush", ACE.MenuFlush )
-	hook.Add( "OnContextMenuClose", "ACE_MenuNetworkFlush", ACE.MenuFlush )
+	--=====================[ PUBLIC FUNCTIONS ]=====================--
 
 	function ACE.MenuSendValue( group, name, value)
 		if not isstring(group) then

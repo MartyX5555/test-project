@@ -373,7 +373,7 @@ ACE.Checkboxes()
 	acemenupanel:CPanelText("BlastDisplay", "") --HE Blast data (Name, Desc)
 	acemenupanel:CPanelText("FragDisplay", "")  --HE Fragmentation data (Name, Desc)
 
-	--acemenupanel:CPanelText("RicoDisplay", "")	--estimated rico chance
+	acemenupanel:CPanelText("RicoDisplay", "")	--Max detonation angle
 	acemenupanel:CPanelText("SlugDisplay", "")  --HEAT Slug data (Name, Desc)
 
 	Round.guiupdate( Panel, Table )

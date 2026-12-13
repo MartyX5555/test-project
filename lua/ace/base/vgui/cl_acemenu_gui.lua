@@ -970,6 +970,8 @@ do
 	end
 end
 
+-- Creates the slider on the first call and updates it on the next ones. Controls appear in the order they are first created,
+-- so every round must declare all of its controls in guicreate. Anything created only in guiupdate ends up at the bottom.
 function PANEL:AmmoSlider(Name, Value, Min, Max, Decimals, Title, Desc) --Variable name in the table, Value, Min value, Max Value, slider text title, slider decimeals, description text below slider
 
 	if not acemenupanel["CData"][Name] then

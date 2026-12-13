@@ -27,6 +27,12 @@ do
 	-- Every value received here comes from the client, so it must be treated as untrusted.
 	-- Accepted value formats: finite numbers, short strings, vectors and angles.
 	-- The limits are defined in ace_loader.lua
+	--
+	-- Every incoming message goes through these steps:
+	-- 1. CanReceive: valid player, message size and rate limit. Nothing is read if it fails.
+	-- 2. StoreValue: known group, valid name and value, and free space for this player.
+
+	--=====================[ VALIDATION ]=====================--
 
 	local Whitelist = {
 		number = true,
@@ -35,9 +41,6 @@ do
 		Angle = true,
 		--Color = true, -- not exactly tables, but colors. See code below and https://wiki.facepunch.com/gmod/Global.type
 	}
-
-	local Buckets = {} -- Rate limit state per player
-	local Warned = {} -- Players whose rejected values were already reported
 
 	local function getTruetype(value)
 		if IsColor(value) then return "Color" end
@@ -64,6 +67,11 @@ do
 		return isstring(name) and #name <= ACE.MenuMaxStringLength
 	end
 
+	--=====================[ PLAYER DATA ]=====================--
+
+	local Buckets = {} -- Rate limit state per player
+	local Warned = {} -- Players whose rejected values were already reported
+
 	local function CreateNetworkContainer( ply )
 		ACE.Network[ply] = ACE.Network[ply] or {}
 		return ACE.Network[ply]
@@ -82,6 +90,8 @@ do
 		Buckets[ply] = nil
 		Warned[ply] = nil
 	end
+
+	--=====================[ RATE LIMIT ]=====================--
 
 	-- Token bucket: allows short bursts while limiting the sustained amount of messages.
 	local function TakeToken( ply )
@@ -109,6 +119,8 @@ do
 		if len > ACE.MenuMaxMessageSize * 8 then return false end
 		return TakeToken(ply)
 	end
+
+	--=====================[ STORAGE ]=====================--
 
 	local function CountEntries( Network )
 		local Count = 0
@@ -155,6 +167,8 @@ do
 
 		return true
 	end
+
+	--=====================[ RECEIVERS ]=====================--
 
 	net.Receive( "ACE_Network_Edit", function(len, ply)
 		if not CanReceive(len, ply) then return end
@@ -210,6 +224,8 @@ do
 		--print("table result")
 		--PrintTable(GetNetworkContainer( ply ))
 	end)
+
+	--=====================[ GETTERS ]=====================--
 
 	-- Returns all the data associated this player has created via menus, networked to the server.
 	function ACE.GetPlayerData(ply)

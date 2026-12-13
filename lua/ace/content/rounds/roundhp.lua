@@ -120,9 +120,9 @@ ACE.UpperCommonDataDisplay()
 	acemenupanel:AmmoCheckbox("Tracer", "Tracer", "")			--Tracer checkbox (Name, Title, Desc)
 	acemenupanel:AmmoCheckbox("TwoPiece", "Enable Two Piece Storage", "", "" )
 
-	acemenupanel:CPanelText("KEDisplay", "")			--Proj muzzle KE (Name, Desc)
 	acemenupanel:CPanelText("RicoDisplay", "")	--estimated rico chance
 	acemenupanel:CPanelText("PenetrationDisplay", "")	--Proj muzzle penetration (Name, Desc)
+	acemenupanel:CPanelText("KEDisplay", "")			--Proj muzzle KE (Name, Desc)
 
 	Round.guiupdate( Panel, Table )
 

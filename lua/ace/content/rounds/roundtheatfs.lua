@@ -398,8 +398,8 @@ function Round.guicreate( Panel, Table )
 	acemenupanel:AmmoSlider("ProjLength",0,0,1000,3, "Projectile Length", "")
 	acemenupanel:AmmoSlider("ConeAng",0,0,1000,3, "HEAT Cone Angle(1st)", "")
 	acemenupanel:AmmoSlider("ConeAng2",0,0,1000,3, "HEAT Cone Angle(2nd)", "")
-	acemenupanel:AmmoSlider("HEAllocation",0,0,1000,2, "HE Filler Allocation", "")
 	acemenupanel:AmmoSlider("FillerVol",0,0,1000,3, "Total HEAT Warhead volume", "")
+	acemenupanel:AmmoSlider("HEAllocation",0,0,1000,2, "HE Filler Allocation", "")
 
 ACE.Checkboxes()
 
