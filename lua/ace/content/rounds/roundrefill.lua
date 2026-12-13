@@ -62,7 +62,7 @@ end
 
 function Round.guiupdate()
 
-	ACE.MenuSendTableValue("Data", "RoundData", "RoundGunClass", acemenupanel.CData.AmmoId)
+	ACE.MenuSendTableValue("Data", "RoundData", "RoundGunClass", acemenupanel.AmmoData.Data.id)
 	ACE.MenuSendTableValue("Data", "RoundData", "RoundType", Round.Type)
 	acemenupanel.CustomDisplay:PerformLayout()
 end

@@ -180,24 +180,15 @@ end
 function Round.guicreate( Panel, Table )
 
 	acemenupanel:AmmoSelect( ACE.AmmoBlacklist.FLR )
+	ACE.DeclareDescription()
 
-	acemenupanel:CPanelText("CrateInfoBold", "Crate information:", "DermaDefaultBold")
-
-	acemenupanel:CPanelText("BonusDisplay", "")
-
-	acemenupanel:CPanelText("Desc", "")	--Description (Name, Desc)
-	acemenupanel:CPanelText("BoldAmmoStats", "Round information: ", "DermaDefaultBold")
-	acemenupanel:CPanelText("LengthDisplay", "")	--Total round length (Name, Desc)
-	acemenupanel:CPanelText("VelocityDisplay", "")	--Proj muzzle velocity (Name, Desc)
-
+	-- Controls
 	acemenupanel:AmmoSlider("PropLength",0,0,1000,3, "Propellant Length", "")	--Propellant Length Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("ProjLength",0,0,1000,3, "Projectile Length", "")	--Projectile Length Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("FillerVol",0,0,1000,3, "Dual Spectrum Filler", "") --Hollow Point Cavity Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 
-	acemenupanel:CPanelText("VelocityDisplay", "")	--Proj muzzle velocity (Name, Desc)
-	acemenupanel:CPanelText("BurnRateDisplay", "")	--Proj muzzle penetration (Name, Desc)
-	acemenupanel:CPanelText("BurnDurationDisplay", "")	--HE Blast data (Name, Desc)
-	--acemenupanel:CPanelText("DistractChanceDisplay", "")	--HE Fragmentation data (Name, Desc)
+	-- Stats, in display order
+	ACE.DeclareStats( "CrateInfoBold", "BonusDisplay", "BoldAmmoStats", "LengthDisplay", "VelocityDisplay", "BurnRateDisplay", "BurnDurationDisplay" )
 
 	Round.guiupdate( Panel, Table )
 

@@ -324,28 +324,17 @@ end
 function Round.guicreate( Panel, Table )
 
 	acemenupanel:AmmoSelect( ACE.AmmoBlacklist.GLATGM )
+	ACE.DeclareDescription()
 
-	acemenupanel:CPanelText("CrateInfoBold", "Crate information:", "DermaDefaultBold")
-	acemenupanel:CPanelText("BonusDisplay", "")
-
-	acemenupanel:CPanelText("Desc", "")	--Description (Name, Desc)
-	acemenupanel:CPanelText("BoldAmmoStats", "Round information:", "DermaDefaultBold")
-	acemenupanel:CPanelText("LengthDisplay", "")	--Total round length (Name, Desc)
-
-	--Slider (Name, Value, Min, Max, Decimals, Title, Desc)
+	-- Controls
 	acemenupanel:AmmoSlider("PropLength",0,0,1000,3, "Propellant Length", "")
 	acemenupanel:AmmoSlider("ProjLength",0,0,1000,3, "Projectile Length", "")
 	acemenupanel:AmmoSlider("ConeAng",0,0,1000,3, "HEAT Cone Angle", "")
 	acemenupanel:AmmoSlider("FillerVol",0,0,1000,3, "Total HEAT Warhead volume", "")
+	ACE.Checkboxes()
 
-ACE.Checkboxes()
-
-	acemenupanel:CPanelText("VelocityDisplay", "")	--Proj muzzle velocity (Name, Desc)
-	acemenupanel:CPanelText("BlastDisplay", "")	--HE Blast data (Name, Desc)
-	acemenupanel:CPanelText("FragDisplay", "")	--HE Fragmentation data (Name, Desc)
-
-	acemenupanel:CPanelText("RicoDisplay", "")	--Max detonation angle
-	acemenupanel:CPanelText("SlugDisplay", "")	--HEAT Slug data (Name, Desc)
+	-- Stats, in display order
+	ACE.DeclareStats( "CrateInfoBold", "BonusDisplay", "BoldAmmoStats", "LengthDisplay", "VelocityDisplay", "BlastDisplay", "FragDisplay", "SlugDisplay", "RicoDisplay" )
 
 	Round.guiupdate( Panel, Table )
 

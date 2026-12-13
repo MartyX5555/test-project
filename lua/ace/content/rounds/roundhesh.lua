@@ -194,25 +194,16 @@ end
 function Round.guicreate( Panel, Table )
 
 	acemenupanel:AmmoSelect(ACE.AmmoBlacklist.HESH)
+	ACE.DeclareDescription()
 
-	acemenupanel:CPanelText("CrateInfoBold", "Crate information:", "DermaDefaultBold")
-
-	acemenupanel:CPanelText("BonusDisplay", "")
-
-	acemenupanel:CPanelText("Desc", "")	--Description (Name, Desc)
-	acemenupanel:CPanelText("BoldAmmoStats", "Round information: ", "DermaDefaultBold")
-	acemenupanel:CPanelText("LengthDisplay", "")	--Total round length (Name, Desc)
-
+	-- Controls
 	acemenupanel:AmmoSlider("PropLength",0,0,1000,3, "Propellant Length", "")	--Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("ProjLength",0,0,1000,3, "Projectile Length", "")	--Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("FillerVol",0,0,1000,3, "HE Filler", "")			--Slider (Name, Value, Min, Max, Decimals, Title, Desc)
+	ACE.Checkboxes()
 
-ACE.Checkboxes()
-
-	acemenupanel:CPanelText("VelocityDisplay", "")	--Proj muzzle velocity (Name, Desc)
-	acemenupanel:CPanelText("BlastDisplay", "")	--HE Blast data (Name, Desc)
-	acemenupanel:CPanelText("FragDisplay", "")	--HE Fragmentation data (Name, Desc)
-	--acemenupanel:CPanelText("RicoDisplay", "")	--estimated rico chance
+	-- Stats, in display order
+	ACE.DeclareStats( "CrateInfoBold", "BonusDisplay", "BoldAmmoStats", "LengthDisplay", "VelocityDisplay", "BlastDisplay", "FragDisplay", "RicoDisplay" )
 
 	Round.guiupdate( Panel, Table )
 

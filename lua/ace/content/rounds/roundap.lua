@@ -184,13 +184,15 @@ end
 function Round.guicreate( Panel, Table )
 
 	acemenupanel:AmmoSelect( ACE.AmmoBlacklist.AP )
+	ACE.DeclareDescription()
 
-	ACE.UpperCommonDataDisplay()
-
+	-- Controls
 	acemenupanel:AmmoSlider("PropLength",0,0,1000,3, "Propellant Length", "")	--Propellant Length Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("ProjLength",0,0,1000,3, "Projectile Length", "")	--Projectile Length Slider (Name, Value, Min, Max, Decimals, Title, Desc)
+	ACE.Checkboxes()
 
-	ACE.CommonDataDisplay()
+	-- Stats, in display order
+	ACE.DeclareStats( "CrateInfoBold", "BonusDisplay", "BoldAmmoStats", "AmmoStats", "PenetrationDisplay", "RicoDisplay" )
 
 	Round.guiupdate( Panel, Table )
 

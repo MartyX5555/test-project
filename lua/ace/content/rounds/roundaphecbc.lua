@@ -242,22 +242,17 @@ end
 function Round.guicreate( Panel, Table )
 
 	acemenupanel:AmmoSelect( ACE.AmmoBlacklist.APHE )
+	ACE.DeclareDescription()
 
-ACE.UpperCommonDataDisplay()
-
+	-- Controls
 	acemenupanel:AmmoSlider("PropLength",0,0,1000,3, "Propellant Length", "")	--Propellant Length Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("ProjLength",0,0,1000,3, "Projectile Length", "")	--Projectile Length Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("FillerVol",0,0,1000,3, "HE Filler", "") --Hollow Point Cavity Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("FuseDelay", acemenupanel.AmmoData.FuseDelay or 0, 0, 1, 2, "Detonation Fuse Delay", "")	--Keeps the stored delay
+	ACE.Checkboxes()
 
-ACE.Checkboxes()
-
-	acemenupanel:CPanelText("RicoDisplay", "")  --estimated rico chance
-
-	acemenupanel:CPanelText("PenetrationDisplay", "")	--Proj muzzle penetration (Name, Desc)
-
-	acemenupanel:CPanelText("BlastDisplay", "") --HE Blast data (Name, Desc)
-	acemenupanel:CPanelText("FragDisplay", "")  --HE Fragmentation data (Name, Desc)
+	-- Stats, in display order
+	ACE.DeclareStats( "CrateInfoBold", "BonusDisplay", "BoldAmmoStats", "AmmoStats", "BlastDisplay", "FragDisplay", "PenetrationDisplay", "RicoDisplay" )
 
 	Round.guiupdate( Panel, Table )
 

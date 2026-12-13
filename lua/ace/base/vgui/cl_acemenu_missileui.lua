@@ -8,8 +8,6 @@ function ACEMissiles_MenuSlider(config, controlGroup, combo, conCmd, min, max)
 		slider:SetMax( max )
 		slider:SetValue( config.Min )
 		slider:SetDecimals( 2 )
-		--slider:Dock(FILL)
-		--slider:DockMargin(6,0,0,0)
 		slider.Configurable = config
 
 		slider.GetConfigValue = function( slider )
@@ -79,17 +77,13 @@ function ACEMissiles_CreateMenuConfiguration(tbl, combo, conCmd, existingPanel, 
 	end
 
 	local controlGroup = {}
-
 	local height = 0
 
 	for _, config in pairs(tbl.Configurable) do
 		local control = ACEMissiles_ConfigurationFactory[config.Type](config, controlGroup, combo, conCmd, gundata)
-		control:SetPos(6, height)
-
+		control:Dock(TOP)
+		control:DockMargin(6, 0, 6, 0)
 		panel:Add(control)
-
-		control:StretchToParent(0,nil,0,nil)
-
 		height = height + control:GetTall()
 	end
 

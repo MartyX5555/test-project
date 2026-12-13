@@ -370,6 +370,8 @@ function PANEL:UpdateDisplay( Table )
 	acemenupanel.CustomDisplay:EnableVerticalScrollbar( false )
 	acemenupanel.CustomDisplay:SetSize( acemenupanel:GetWide(), acemenupanel:GetTall() )
 
+	acemenupanel.FirstStat = nil -- Set by ACE.DeclareStats on ammo menus
+
 	--Create a table for the display to store data
 	acemenupanel["CData"] = acemenupanel["CData"] or {}
 
