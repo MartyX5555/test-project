@@ -992,7 +992,10 @@ function PANEL:AmmoSlider(Name, Value, Min, Max, Decimals, Title, Desc) --Variab
 				acemenupanel["CData"][Name]:SetValue(acemenupanel.AmmoData[Name])
 		end
 
-		acemenupanel["CData"][Name].OnValueChanged = function( _, val )
+		acemenupanel["CData"][Name].OnValueChanged = function( slider, val )
+
+		-- The change comes from the code below, not from the user
+		if slider.ACE_Updating then return end
 
 		if acemenupanel.AmmoData[Name] ~= val then
 
@@ -1006,9 +1009,17 @@ function PANEL:AmmoSlider(Name, Value, Min, Max, Decimals, Title, Desc) --Variab
 
 	end
 
-	acemenupanel["CData"][Name]:SetMin( Min )
-	acemenupanel["CData"][Name]:SetMax( Max )
-	acemenupanel["CData"][Name]:SetValue( Value )
+	-- SetMin, SetMax and SetValue fire OnValueChanged. Without this flag, it would update the attributes again,
+	-- which sets the sliders again, until the stack overflows.
+	local Slider = acemenupanel["CData"][Name]
+	Slider.ACE_Updating = true
+	Slider:SetMin( Min )
+	Slider:SetMax( Max )
+	Slider:SetValue( Value )
+	Slider.ACE_Updating = false
+
+	-- Keep the stored value equal to what the slider shows
+	acemenupanel.AmmoData[Name] = Slider:GetValue()
 
 	if not acemenupanel["CData"][Name .. "_text"] and Desc then
 
