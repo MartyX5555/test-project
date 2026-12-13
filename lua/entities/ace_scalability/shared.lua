@@ -27,6 +27,7 @@ do
 	local BlacklistedTools = {
 		advresizer = true,
 		proper_clipping_physicize = true,
+		improved_clipping = true,
 	}
 
 	function ENT:CanTool( _, _, mode, _, _ )

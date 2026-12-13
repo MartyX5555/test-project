@@ -28,6 +28,9 @@ function ACE.GetPhysicalParent( obj )
 	return Parent
 end
 
+-- Physics object each entity was last measured with. Kept out of the entity table so dupes don't save it.
+local PhysObjects = setmetatable({}, { __mode = "k" })
+
 --Creates or updates the ACE entity data in a passive way. Meaning this entity wont be updated unless it really requires it (like a shot, damage, looking it using armor tool, etc)
 function ACE.Activate( Entity , Recalc )
 
@@ -80,6 +83,7 @@ function ACE.Activate( Entity , Recalc )
 	Entity.ACE.MaxArmour	= Armour * ACE.ArmorMod
 	Entity.ACE.Type		= nil
 	Entity.ACE.Mass		= PhysObj:GetMass()
+	PhysObjects[Entity]	= PhysObj
 
 	if Entity:IsPlayer() or Entity:IsNPC() then
 		Entity.ACE.Type = "Squishy"
@@ -104,12 +108,24 @@ function ACE.CanCheck(Entity)
 	return true
 end
 
+-- True if the physics object is not the one the entity was last measured with.
+local function WasRebuilt(Entity, PhysObj)
+	local Old = PhysObjects[Entity]
+	if not Old then return false end
+
+	return not Old:IsValid() or Old ~= PhysObj -- comparing a destroyed physics object errors
+end
+
 function ACE.Check( Entity )
 	if not ACE.CanCheck(Entity) then return false end
 
 	local physobj = Entity:GetPhysicsObject()
 	if not Entity.ACE or (Entity.ACE and isnumber(Entity.ACE.Material)) then
 		ACE.Activate( Entity )
+	elseif WasRebuilt(Entity, physobj) then
+		-- The physics object was rebuilt (clipping, resizing, etc), so the shape may have changed
+		Entity.ACE.Area = nil
+		ACE.Activate( Entity , true )
 	elseif Entity.ACE.Mass ~= physobj:GetMass() then
 		ACE.Activate( Entity , true )
 	end
