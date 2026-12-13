@@ -74,7 +74,7 @@ if CLIENT then
 		local TextLabels = ToolPanel.TextLabels[Id]
 
 		if not IsValid(TextLabels) then
-			print("Panel doesnt exist. Creating...")
+			--print("Panel doesnt exist. Creating...")
 			TextLabels = panel:Help("")
 			TextLabels:SetContentAlignment( TEXT_ALIGN_CENTER )
 			if font then TextLabels:SetFont( font ) end
