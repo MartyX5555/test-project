@@ -399,10 +399,6 @@ function ENT:GetInaccuracy()
 	return (self.Inaccuracy or 0) * ACE.GunInaccuracyScale
 end
 
-function ENT:CanLoadCaliber(cal)
-	return ACE.RackCanLoadCaliber(self.Id, cal)
-end
-
 function ENT:CanLinkCrate(crate)
 	local bdata = crate.BulletData
 	if not bdata then
