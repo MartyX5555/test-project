@@ -370,6 +370,8 @@ function PANEL:UpdateDisplay( Table )
 	acemenupanel.CustomDisplay:EnableVerticalScrollbar( false )
 	acemenupanel.CustomDisplay:SetSize( acemenupanel:GetWide(), acemenupanel:GetTall() )
 
+	acemenupanel.FirstStat = nil -- Set by ACE.DeclareStats on ammo menus
+
 	--Create a table for the display to store data
 	acemenupanel["CData"] = acemenupanel["CData"] or {}
 
@@ -970,6 +972,8 @@ do
 	end
 end
 
+-- Creates the slider on the first call and updates it on the next ones. Controls appear in the order they are first created,
+-- so every round must declare all of its controls in guicreate. Anything created only in guiupdate ends up at the bottom.
 function PANEL:AmmoSlider(Name, Value, Min, Max, Decimals, Title, Desc) --Variable name in the table, Value, Min value, Max Value, slider text title, slider decimeals, description text below slider
 
 	if not acemenupanel["CData"][Name] then
@@ -992,7 +996,10 @@ function PANEL:AmmoSlider(Name, Value, Min, Max, Decimals, Title, Desc) --Variab
 				acemenupanel["CData"][Name]:SetValue(acemenupanel.AmmoData[Name])
 		end
 
-		acemenupanel["CData"][Name].OnValueChanged = function( _, val )
+		acemenupanel["CData"][Name].OnValueChanged = function( slider, val )
+
+		-- The change comes from the code below, not from the user
+		if slider.ACE_Updating then return end
 
 		if acemenupanel.AmmoData[Name] ~= val then
 
@@ -1006,9 +1013,17 @@ function PANEL:AmmoSlider(Name, Value, Min, Max, Decimals, Title, Desc) --Variab
 
 	end
 
-	acemenupanel["CData"][Name]:SetMin( Min )
-	acemenupanel["CData"][Name]:SetMax( Max )
-	acemenupanel["CData"][Name]:SetValue( Value )
+	-- SetMin, SetMax and SetValue fire OnValueChanged. Without this flag, it would update the attributes again,
+	-- which sets the sliders again, until the stack overflows.
+	local Slider = acemenupanel["CData"][Name]
+	Slider.ACE_Updating = true
+	Slider:SetMin( Min )
+	Slider:SetMax( Max )
+	Slider:SetValue( Value )
+	Slider.ACE_Updating = false
+
+	-- Keep the stored value equal to what the slider shows
+	acemenupanel.AmmoData[Name] = Slider:GetValue()
 
 	if not acemenupanel["CData"][Name .. "_text"] and Desc then
 

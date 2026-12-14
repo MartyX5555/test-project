@@ -110,19 +110,17 @@ end
 function Round.guicreate( Panel, Table )
 
 	acemenupanel:AmmoSelect( ACE.AmmoBlacklist.HP )
+	ACE.DeclareDescription()
 
-ACE.UpperCommonDataDisplay()
-
+	-- Controls
 	acemenupanel:AmmoSlider("PropLength",0,0,1000,3, "Propellant Length", "")	--Propellant Length Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("ProjLength",0,0,1000,3, "Projectile Length", "")	--Projectile Length Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("CavVol",0,0,1000,2, "Hollow Point Length", "") --Hollow Point Cavity Slider (Name, Value, Min, Max, Decimals, Title, Desc)
-
 	acemenupanel:AmmoCheckbox("Tracer", "Tracer", "")			--Tracer checkbox (Name, Title, Desc)
 	acemenupanel:AmmoCheckbox("TwoPiece", "Enable Two Piece Storage", "", "" )
 
-	acemenupanel:CPanelText("KEDisplay", "")			--Proj muzzle KE (Name, Desc)
-	acemenupanel:CPanelText("RicoDisplay", "")	--estimated rico chance
-	acemenupanel:CPanelText("PenetrationDisplay", "")	--Proj muzzle penetration (Name, Desc)
+	-- Stats, in display order
+	ACE.DeclareStats( "CrateInfoBold", "BonusDisplay", "BoldAmmoStats", "AmmoStats", "KEDisplay", "PenetrationDisplay", "RicoDisplay" )
 
 	Round.guiupdate( Panel, Table )
 

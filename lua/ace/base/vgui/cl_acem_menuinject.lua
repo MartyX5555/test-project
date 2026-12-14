@@ -1,5 +1,12 @@
 --TODO: merge this file with cl_acemenu_gui.lua since having 2 files for the same function is irrevelant. Little transition has been made though
 
+local function MoveBeforeStats( item )
+	local FirstStat = acemenupanel.FirstStat
+	if not IsValid(item) or not IsValid(FirstStat) then return end
+
+	acemenupanel.CustomDisplay:InsertBefore( FirstStat, item )
+end
+
 local ACEEnts = ACE.Weapons
 
 local function SetMissileGUIEnabled(_, enabled, gundata)
@@ -157,6 +164,19 @@ local function SetMissileGUIEnabled(_, enabled, gundata)
 			acemenupanel.CData.FuseDesc_text = nil
 		end
 
+	end
+
+	-- These controls are added after the menu was built, so they are at the bottom. Move them before the stats.
+	if enabled then
+		local CData = acemenupanel.CData
+
+		MoveBeforeStats( CData.MissileSpacer )
+		MoveBeforeStats( CData.GuidanceSelect )
+		MoveBeforeStats( CData.GuidanceDesc_text )
+		MoveBeforeStats( CData.GuidanceSelect.ConfigPanel )
+		MoveBeforeStats( CData.FuseSelect )
+		MoveBeforeStats( CData.FuseDesc_text )
+		MoveBeforeStats( CData.FuseSelect.ConfigPanel )
 	end
 
 end

@@ -246,27 +246,18 @@ end
 function Round.guicreate( Panel, Table )
 
 	acemenupanel:AmmoSelect( ACE.AmmoBlacklist.SM )
+	ACE.DeclareDescription()
 
-	acemenupanel:CPanelText("CrateInfoBold", "Crate information:", "DermaDefaultBold")
-
-	acemenupanel:CPanelText("BonusDisplay", "")
-
-	acemenupanel:CPanelText("Desc", "")	--Description (Name, Desc)
-	acemenupanel:CPanelText("BoldAmmoStats", "Round information: ", "DermaDefaultBold")
-	acemenupanel:CPanelText("LengthDisplay", "")	--Total round length (Name, Desc)
-	acemenupanel:CPanelText("VelocityDisplay", "")	--Proj muzzle velocity (Name, Desc)
-
+	-- Controls
 	acemenupanel:AmmoSlider("PropLength",0,0,1000,3, "Propellant Length", "")	--Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("ProjLength",0,0,1000,3, "Projectile Length", "")	--Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("FillerVol",0,0,1000,3, "Smoke Filler", "")			--Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("WPVol",0,0,1000,3, "WP Filler", "")			--Slider (Name, Value, Min, Max, Decimals, Title, Desc)
 	acemenupanel:AmmoSlider("FuseDelay",0,0,1000,3, "Timed Fuse", "")
+	ACE.Checkboxes()
 
-ACE.Checkboxes()
-
-	acemenupanel:CPanelText("VelocityDisplay", "")	--Proj muzzle velocity (Name, Desc)
-	acemenupanel:CPanelText("BlastDisplay", "")	--HE Blast data (Name, Desc)
-	acemenupanel:CPanelText("FragDisplay", "")	--HE Fragmentation data (Name, Desc)
+	-- Stats, in display order
+	ACE.DeclareStats( "CrateInfoBold", "BonusDisplay", "BoldAmmoStats", "LengthDisplay", "VelocityDisplay", "BlastDisplay", "FragDisplay" )
 
 	Round.guiupdate( Panel, Table )
 

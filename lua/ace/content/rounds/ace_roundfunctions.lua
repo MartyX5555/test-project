@@ -240,6 +240,34 @@ do
 
 	end
 
+	--=====================[ AMMO MENU DECLARATION ]=====================--
+
+	-- The menu shows its elements in the order they are created. Every round creates them in guicreate as:
+	-- selectors (AmmoSelect), description, controls and stats. guiupdate only changes their content.
+
+	-- Stats which need a text or a font at the moment they are created
+	local StatDefaults = {
+		CrateInfoBold = { Text = "Crate information:", Font = "DermaDefaultBold" },
+		BoldAmmoStats = { Text = "Round information: ", Font = "DermaDefaultBold" },
+	}
+
+	function ACE.DeclareDescription()
+		acemenupanel:CPanelText("Desc", "")
+	end
+
+	-- Creates the given stat texts. Call it after the last control.
+	function ACE.DeclareStats( ... )
+		local Names = { ... }
+
+		for _, Name in ipairs(Names) do
+			local Default = StatDefaults[Name] or {}
+			acemenupanel:CPanelText(Name, Default.Text or "", Default.Font)
+		end
+
+		-- Controls added after the menu is built (missile guidance and fuse) are placed before this element
+		acemenupanel.FirstStat = acemenupanel.CData[Names[1] .. "_text"]
+	end
+
 	do
 
 		function ACE.UpperCommonDataDisplay( Data, PlayerData )
