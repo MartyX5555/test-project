@@ -91,6 +91,13 @@ function Guidance:GetGuidance(missile)
 	end
 
 	local now = CurTime()
+
+	-- The jump between two targets, such as from a plane to a flare, is not a velocity
+	if self.TrackedEnt ~= self.Target then
+		self.TrackedEnt = self.Target
+		self.LastTrackTime = nil
+	end
+
 	if self.LastTargetPos and self.LastTrackTime and now > self.LastTrackTime then
 		missile.TargetVelocity = (targetPos - self.LastTargetPos) / (now - self.LastTrackTime)
 	end

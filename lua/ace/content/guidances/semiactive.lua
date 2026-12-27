@@ -105,7 +105,9 @@ function Guidance:CheckTarget(missile, radar)
 		local missilePos = missile:GetPos()
 		local mfo = missile:GetForward()
 		local mdir = (entry.Pos - missilePos):GetNormalized()
-		if mfo:Dot(mdir) < self.ViewConeCos then
+		-- The seek cone looks where the rack points the seeker, or off the nose without a designation
+		local seekDir = missile.SlavePos and (missile.SlavePos - missilePos):GetNormalized() or mfo
+		if mfo:Dot(mdir) < self.ViewConeCos or seekDir:Dot(mdir) < math.cos(math.rad(self.SeekCone)) then
 			cand = nil
 		end
 	end
