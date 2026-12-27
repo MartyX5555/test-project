@@ -3,6 +3,8 @@ AddCSLuaFile("shared.lua")
 
 include("shared.lua")
 
+DEFINE_BASECLASS("ace_flare")
+
 function ENT:Initialize()
 	self.Heat		= 0 -- Chaff has no thermal signature
 	self.RadarSig	= self.RadarSig or 1

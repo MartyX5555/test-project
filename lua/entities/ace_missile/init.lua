@@ -759,6 +759,12 @@ function ENT:Detonate()
 		ACE.ActiveRadarMissiles[self] = nil
 	end
 
+	-- Never launched, so there is no flight state to dud into: it cooks off where it sits
+	if not self.MinArmingDelay then
+		self:ForceDetonate()
+		return
+	end
+
 	-- Missile is below min arming time, so it becomes physical and useless
 	if self.Fuse and (CurTime() - self.Fuse.TimeStarted < self.MinArmingDelay or not self.Fuse:IsArmed()) then
 		self:Dud()

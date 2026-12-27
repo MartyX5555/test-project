@@ -135,7 +135,7 @@ do
 	--Restored old PropHit function, with some modifications so it doenst fuck up
 	function ACE.DoReplicatedPropHit(Missile, Bullet)
 
-		local FlightRes = { Entity = Missile, HitNormal = Missile.HitNorm, HitPos = Bullet.Pos, HitGroup = HITGROUP_GENERIC }
+		local FlightRes = { Entity = Missile, HitNormal = Missile.HitNorm or -Bullet.Flight:GetNormalized(), HitPos = Bullet.Pos, HitGroup = HITGROUP_GENERIC }
 		local Index = Bullet.Index
 
 		local BulletPropImpact = ACE.RoundTypes[Bullet.Type]["propimpact"]
