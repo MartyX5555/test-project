@@ -233,7 +233,7 @@ suite("chaff", function()
 	local g = table.Copy(ACE.Guidance.Radar)
 	g:Init()
 	g:Configure(m)
-	check(g.IRCCM == 0.7 and g.ViewCone == 110, "AIM-120 values")
+	check(g.IRCCM == 0.7 and g.ViewCone == 60, "AIM-120 values")
 	local target = hotProp(around(3000, 0), 0)
 	local function seduce(irccm)
 		g.Target, g.IRCCM, g.LastSeek = target, irccm, 0
@@ -430,6 +430,25 @@ suite("new_guidances", function()
 	check(top:GetGuidance(m).TargetPos.z > hot:GetPos().z + 500, "climbs when far")
 	m:SetPos(base + Vector(4000, 0, 0))
 	check(math.abs(top:GetGuidance(m).TargetPos.z - (hot:GetPos().z + 25)) < 1, "dives when close")
+end)
+
+suite("min_flares", function()
+	base = Vector(4000, -4000, 1500)
+	local m = missile("AIM-9 AAM")
+	local ir = table.Copy(ACE.Guidance.Infrared)
+	ir:Init()
+	ir:Configure(m)
+	check(ir.MinFlares == 2, "AIM-9 needs two")
+	local list = {}
+	ir.GetWhitelistedEntsInCone = function() return list end
+	local function lock() ir.LastSeek = 0 return (ir:AcquireLock(m)) end
+	local target = hotProp(around(3000, 0), 100)
+	list = { target, flare(around(3000, 2), 5000) }
+	check(lock() == target, "one flare, however hot, is ignored")
+	list[#list + 1] = flare(around(3000, 2.1), 5000)
+	check(lock():GetClass() == "ace_flare", "two together draw it off")
+	list[#list] = flare(around(3000, -12), 5000)
+	check(lock() == target, "two apart do not")
 end)
 
 suite("review_fixes", function()

@@ -63,7 +63,7 @@ function ENT:Initialize()
 	self.ForceTdelay = self.ForceTdelay or 0
 	self.TrackDelay = 0
 	self.CanTrack = false		-- Used when the missile has waited the required time to guide
-	self.Timer = false
+	self.LaunchTime = 0
 	self.LastTargetPos = nil
 	self.TargetVelocity = vector_origin
 	self.IOGEndTime = 0
@@ -201,8 +201,13 @@ end
 --===========================================================================================
 local function UpdateGuidance(Missile, Pos, Dir, Speed, DeltaTime)
 	local Guidance = Missile.Guidance:GetGuidance(Missile)
+
+	-- The weapon's guidance delay, or the rack's if longer, counted from launch
+	if not Missile.CanTrack and CurTime() >= Missile.LaunchTime + math.max(Missile.ForceTdelay, Missile.TrackDelay) then
+		Missile.CanTrack = true
+	end
+
 	local TargetPos = Missile.CanTrack and Guidance.TargetPos or nil
-	local Tdelay = Missile.ForceTdelay >= Missile.TrackDelay and Missile.ForceTdelay or Missile.TrackDelay
 
 	-- Track delay and inertial guidance (IOG) handling
 	if Guidance.TargetPos then
@@ -210,18 +215,6 @@ local function UpdateGuidance(Missile, Pos, Dir, Speed, DeltaTime)
 		Missile.IOGEndTime = CurTime() + (Missile.IOGDuration or ACE.MissileIOGDuration)
 		Missile.IOGTargetPos = nil
 
-		if Tdelay > Missile.TrackDelay then
-			if not Missile.Timer then
-				Missile.Timer = true
-
-				timer.Simple(Tdelay, function()
-					if not IsValid(Missile) then return end
-					Missile.CanTrack = true
-				end)
-			end
-		else
-			Missile.CanTrack = true
-		end
 	elseif Missile.CanTrack and Missile.LastTargetPos then
 		if CurTime() <= (Missile.IOGEndTime or 0) then
 			Missile.LastTargetPos = Missile.LastTargetPos + (Missile.TargetVelocity or vector_origin) * DeltaTime
@@ -550,6 +543,7 @@ function ENT:Launch(ShootDir, UseRail, PodLength, LaunchKick)
 	end
 
 	self.Launched = true
+	self.LaunchTime = CurTime()
 	self.ThinkDelay = engine.TickInterval()
 	self.Filter = self.Filter or { self }
 	self.LaunchDir = ShootDir and ShootDir:GetNormalized() or self:GetForward():GetNormalized()

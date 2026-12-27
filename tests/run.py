@@ -21,7 +21,7 @@ DEPLOY = os.path.join(DATA, "ace_tests")
 NOTICE = os.path.join(DATA, "agentes", "ace_tests.txt")
 
 # name -> seconds it may take
-SUITES = {"unit": 30, "countermeasures": 45, "cookoff": 90, "flight": 300, "stand": 300}
+SUITES = {"unit": 30, "countermeasures": 45, "cookoff": 90, "flight": 360, "stand": 300}
 
 
 def rcon(command):

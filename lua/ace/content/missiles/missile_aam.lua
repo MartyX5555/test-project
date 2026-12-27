@@ -63,6 +63,7 @@ ACE.RegisterWeapon("AIM-9 AAM", {								-- id
 	viewcone           = 50,								-- getting outside this cone will break the lock.  Divided by 2.		--was 30
 	seekreduction      = 0.3,		-- Fraction of the seek cone used to track once locked
 	irccm              = 0.5,		-- Flare resistance, 0 = none, 1 = immune
+	minflares          = 2,		-- Flares that must burn close together to draw the seeker off
 	locktime           = 0.8,		-- Seconds needed to acquire a full lock
 
 	agility            = 3,									-- multiplier for missile turn-rate.	--was 5
@@ -115,7 +116,7 @@ ACE.RegisterWeapon("AIM-120 AAM", {							-- id
 					},
 
 	seekcone           = 15,								-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 20
-	viewcone           = 110,								-- getting outside this cone will break the lock.  Divided by 2.	--was 25
+	viewcone           = 60,								-- getting outside this cone will break the lock.  Divided by 2.	--was 25
 	irccm              = 0.7,		-- Flare resistance, 0 = none, 1 = immune
 	seekreduction      = 0.3,		-- Fraction of the seek cone used to track once locked
 	locktime           = 0.8,		-- Seconds needed to acquire a full lock
@@ -169,7 +170,7 @@ ACE.RegisterWeapon("AIM-54 AAM", {							-- id
 	racks              = {["1xRK"] = true},					-- a whitelist for racks that this missile can load into.  can also be a 'function(bulletData, rackEntity) return boolean end'
 
 	seekcone           = 15,									-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)  --was 4
-	viewcone           = 110,								-- getting outside this cone will break the lock.  Divided by 2.
+	viewcone           = 60,								-- getting outside this cone will break the lock.  Divided by 2.
 	irccm              = 0.5,		-- Flare resistance, 0 = none, 1 = immune
 	seekreduction      = 0.5,		-- Fraction of the seek cone used to track once locked
 	locktime           = 1.2,		-- Seconds needed to acquire a full lock

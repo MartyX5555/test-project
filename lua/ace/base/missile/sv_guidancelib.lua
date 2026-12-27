@@ -287,6 +287,8 @@ function Lib.BestHeatTarget(self, missile, found)
 		end)
 
 		for _, cluster in ipairs(clusters) do
+			if #cluster.ents < (self.MinFlares or 1) then continue end
+
 			local scaledHeat = cluster.weight * (1 - self.IRCCM)
 			if scaledHeat <= heatThreshold then continue end
 
