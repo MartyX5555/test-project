@@ -72,7 +72,7 @@ ACE.RegisterWeapon("AGM-114 ASM", {						--id
 ACE.RegisterWeapon("AGM-45 ASM", {						-- id
 	name             = "AGM-45 Shrike Missile",
 	desc             = "The body of an AIM-7 sparrow, an air-to-ground seeker kit, and a far larger warhead than its ancestor.\nWith its homing radar seeker option, thicker skin, and long range, it is a great weapon for long-range, precision standoff attack versus squishy things, like those pesky sam sites.",
-	model            = "models/missiles/aim120.mdl",
+	model            = "models/missiles/arend/aim7f.mdl",
 	effect           = "Rocket Motor Missile1",
 	gunclass         = "ASM",
 	rack             = "1xRK",						-- Which rack to spawn this missile on?
@@ -86,8 +86,8 @@ ACE.RegisterWeapon("AGM-45 ASM", {						-- id
 	rofmod           = 0.6,
 
 	round = {
-		model             = "models/missiles/aim120.mdl",
-		rackmdl           = "models/missiles/aim120.mdl",
+		model             = "models/missiles/arend/aim7f.mdl",
+		rackmdl           = "models/missiles/arend/aim7f.mdl",
 		maxlength         = 150,
 		casing            = 0.15,						-- thickness of missile casing, cm
 		armour            = 15,						-- effective armour thickness of casing, in mm
@@ -127,7 +127,7 @@ ACE.RegisterWeapon("AGM-45 ASM", {						-- id
 ACE.RegisterWeapon("AGM-122 ASM", {						-- id
 	name             = "AGM-122 Sidearm Missile",
 	desc             = "A refurbished early-model AIM-9, for attacking ground targets.  Less well-known than the bigger Shrike, it provides easy-to-use blind-fire anti-SAM performance for helicopters and light aircraft, with far heavier a punch than its ancestor.",
-	model            = "models/missiles/aim9.mdl",
+	model            = "models/missiles/aim9m.mdl",
 	effect           = "Rocket Motor Missile1",
 	gunclass         = "ASM",
 	rack             = "1xRK",							-- Which rack to spawn this missile on?
@@ -141,8 +141,8 @@ ACE.RegisterWeapon("AGM-122 ASM", {						-- id
 	rotmult          = 0.25,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
-		model             = "models/missiles/aim9.mdl",
-		rackmdl           = "models/missiles/aim9.mdl",
+		model             = "models/missiles/aim9m.mdl",
+		rackmdl           = "models/missiles/aim9m.mdl",
 		maxlength         = 140,
 		casing            = 0.1,						-- thickness of missile casing, cm
 		armour            = 15,							-- effective armour thickness of casing, in mm
@@ -182,7 +182,7 @@ ACE.RegisterWeapon("AGM-122 ASM", {						-- id
 ACE.RegisterWeapon("AGM-65 ASM", {						-- id
 	name             = "AGM-65 Maverick Missile",
 	desc             = "You see that tank over there a mile away? I want you to lock onto it and forget about it.",
-	model            = "models/missiles/aim54.mdl",
+	model            = "models/missiles/arend/agm65d.mdl",
 	effect           = "Rocket Motor Missile1",
 	gunclass         = "ASM",
 	rack             = "1xRK",						-- Which rack to spawn this missile on?
@@ -194,8 +194,8 @@ ACE.RegisterWeapon("AGM-65 ASM", {						-- id
 	bodydiameter     = 15.4, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 	rofmod           = 0.3,
 	round = {
-		model             = "models/missiles/aim54.mdl",
-		rackmdl           = "models/missiles/aim54.mdl",
+		model             = "models/missiles/arend/agm65d.mdl",
+		rackmdl           = "models/missiles/arend/agm65d.mdl",
 		maxlength         = 220,
 		casing            = 0.2,						-- thickness of missile casing, cm
 		armour            = 25,						-- effective armour thickness of casing, in mm

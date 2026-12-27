@@ -83,7 +83,7 @@ ACE.RegisterWeapon("Mistral SAM", {								-- id
 	rotmult          = 0.25,
 
 	round = {
-		model             = "models/missiles/fim_92_folded.mdl",
+		model             = "models/missiles/fim_92.mdl",
 		rackmdl           = "models/missiles/fim_92_folded.mdl",
 		maxlength         = 130,
 		casing            = 0.01,								-- thickness of missile casing, cm
@@ -172,7 +172,7 @@ ACE.RegisterWeapon("Strela-1 SAM", {								-- id
 ACE.RegisterWeapon("9M311 SAM", {										-- id
 	name             = "9M311 Missile",
 	desc             = "The 9M311 missile is a supersonic Anti Air missile that while is not agile enough to hit maneuvering planes, excels against helicopters.",
-	model            = "models/missiles/aim9.mdl",
+	model            = "models/missiles/arend/9m311_unfolded.mdl",
 	effect           = "Rocket Motor",
 	gunclass         = "SAM",
 	rack             = "1x 9m311",								-- Which rack to spawn this missile on?
@@ -185,8 +185,8 @@ ACE.RegisterWeapon("9M311 SAM", {										-- id
 	rotmult          = 1,
 
 	round = {
-		model             = "models/missiles/aim9.mdl",
-		rackmdl           = "models/missiles/aim9.mdl",
+		model             = "models/missiles/arend/9m311_unfolded.mdl",
+		rackmdl           = "models/missiles/arend/9m311_folded.mdl",
 		maxlength         = 250,
 		casing            = 0.1,								-- thickness of missile casing, cm
 		armour            = 5,									-- effective armour thickness of casing, in mm

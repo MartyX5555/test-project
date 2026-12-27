@@ -280,7 +280,7 @@ ACE.RegisterWeapon("100kgGBOMB", {					-- id
 ACE.RegisterWeapon("250kgGBOMB", {					-- id
 	name             = "250kg Glide Bomb",
 	desc             = "A heavy 500lb bomb, fitted with fins for a gliding trajectory better suited to striking point targets.",
-	model            = "models/missiles/fab250.mdl",
+	model            = "models/bombs/glide250.mdl",
 	gunclass         = "BOMB",
 	rack             = "1xRK",					-- Which rack to spawn this missile on?
 	length           = 165,
@@ -291,8 +291,8 @@ ACE.RegisterWeapon("250kgGBOMB", {					-- id
 	bodydiameter     = 16.5, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
 	round = {
-		model       = "models/missiles/fab250.mdl",
-		rackmdl     = "models/missiles/fab250.mdl",
+		model       = "models/bombs/glide250.mdl",
+		rackmdl     = "models/bombs/glide250.mdl",
 		maxlength   = 150,
 		casing      = 0.2,						-- thickness of missile casing, cm
 		armour      = 25,						-- effective armour thickness of casing, in mm

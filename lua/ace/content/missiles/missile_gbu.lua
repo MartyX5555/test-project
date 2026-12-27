@@ -83,7 +83,7 @@ ACE.RegisterWeapon("227kgGBU", {						-- id
 	bodydiameter     = 12.5, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
 	round = {
-		model		= "models/bombs/gbu/gbu12.mdl",
+		model		= "models/bombs/gbu/gbu12_fold.mdl",
 		rackmdl		= "models/bombs/gbu/gbu12.mdl",
 		maxlength	= 136,
 		casing		= 0.5,							-- thickness of missile casing, cm
@@ -130,7 +130,7 @@ ACE.RegisterWeapon("454kgGBU", {						-- id
 	bodydiameter     = 13.8, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
 	round = {
-		model		= "models/bombs/gbu/gbu16.mdl",
+		model		= "models/bombs/gbu/gbu16_fold.mdl",
 		rackmdl		= "models/bombs/gbu/gbu16.mdl",
 		maxlength	= 272,
 		casing		= 0.5,							-- thickness of missile casing, cm

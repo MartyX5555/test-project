@@ -126,7 +126,7 @@ ACE.RegisterWeapon("AIM-120 AAM", {							-- id
 ACE.RegisterWeapon("AIM-54 AAM", {							-- id
 	name             = "AIM-54 Missile",
 	desc             = "A supersonic long-range air to air missile, an early generation to AIM-120. This 300 kgs beast is decided to reduce your first opponent that it faces to ashes, of course, if its tiny seek cone is able to see it.",
-	model            = "models/missiles/aim54.mdl",
+	model            = "models/missiles/arend/aim54c.mdl",
 	effect           = "Rocket Motor Missile1",
 	gunclass         = "AAM",
 	rack             = "1xRK",							-- Which rack to spawn this missile on?
@@ -140,8 +140,8 @@ ACE.RegisterWeapon("AIM-54 AAM", {							-- id
 	rotmult          = 6,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
-		model             = "models/missiles/aim54.mdl",
-		rackmdl           = "models/missiles/aim54.mdl",
+		model             = "models/missiles/arend/aim54c.mdl",
+		rackmdl           = "models/missiles/arend/aim54c.mdl",
 		maxlength         = 396,
 		casing            = 0.1,							-- thickness of missile casing, cm
 		armour            = 10,							-- effective armour thickness of casing, in mm
