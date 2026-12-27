@@ -167,6 +167,9 @@ local function ResetMissileGuidance(missile)
 
 	missile.SlavePos = nil
 
+	-- A fired missile keeps the lock it took on the rail
+	if missile.Launched then return end
+
 	local guidance = missile.Guidance
 	if guidance then
 		guidance.Target = nil
