@@ -206,19 +206,12 @@ function Guidance:GetWhitelistedEntsInCone(missile)
 	local foundAnim = {}
 
 	-- Home-On-Jam: when jammed, home onto active ECM pods with world LOS
-	if missile.IsJammed and missile.IsJammed ~= 0 then
-		local ecmPods = ACE.ECMPods
-		if ecmPods then
-			for _, scanEnt in pairs(ecmPods) do
-				if not IsValid(scanEnt) or not scanEnt.Active then continue end
+	if ACE.GetJamStrength(missile) > 0 then
+		for _, pod in ipairs(ACE.GetActiveECMs()) do
+			local entpos = pod:GetPos()
 
-				local entpos = scanEnt:GetPos()
-				local dist = (entpos - missilePos):Length()
-				if dist < self.MinimumDistance then continue end
-
-				if ACE.GuidanceLib.HasWorldLOS(missilePos, entpos) then
-					table.insert(foundAnim, scanEnt)
-				end
+			if entpos:Distance(missilePos) >= self.MinimumDistance and ACE.GuidanceLib.HasWorldLOS(missilePos, entpos) then
+				table.insert(foundAnim, pod)
 			end
 		end
 

@@ -253,6 +253,39 @@ suite("chaff", function()
 end)
 
 
+suite("emitters", function()
+	base = Vector(-4000, 0, 1500)
+	local a, b = spawn("ace_trackingradar", base), spawn("ace_trackingradar", base + Vector(0, 300, 0))
+	ACE.AddRadarEmitter(a)
+	ACE.AddRadarEmitter(b)
+	local ida, idb = ACE.radarIDs[a], ACE.radarIDs[b]
+	check(ida and idb and ida ~= idb and ACE.GetRadarByID(idb) == b, "radars get their own ids")
+	ACE.AddRadarEmitter(a)
+	check(ACE.radarIDs[a] == ida, "id survives registering again")
+
+	local pod = spawn("ace_ecm", base + Vector(3000, 0, 0))
+	ACE.AddECMPod(pod)
+	pod.Active = true
+	a.Active, a.Legal, a.Cone, a.ICone, a.NextLegalCheck = true, true, 10, 10, math.huge
+	a:Think()
+	check(a.IsJammed == 0, "a pod that does nothing jams nothing")
+	ACE.Jam(a, 0.5, 1)
+	a:Think()
+	check(a.IsJammed == 1, "jammed radar knows it")
+
+	ACE.Jam(a, 0.2, 1)
+	check(ACE.GetJamStrength(a) == 0.5, "the strongest jammer counts")
+	a.JamUntil = CurTime() - 1
+	check(ACE.GetJamStrength(a) == 0, "jamming runs out")
+
+	local m = missile("AIM-120 AAM")
+	local g = table.Copy(ACE.Guidance.Radar)
+	g:Init()
+	g:Configure(m)
+	ACE.Jam(m, 1, 1)
+	check(table.HasValue(g:GetWhitelistedEntsInCone(m), pod), "jammed missile homes on the pod")
+end)
+
 suite("review_fixes", function()
 	base = Vector(-4000, 0, 1500)
 	local t = list.Get("SPECSRoundTypes")

@@ -18,7 +18,6 @@ function ENT:SpawnFunction( _, trace )
 end
 
 local ACE = ACE or {}
-ACE.ECMPods = ACE.ECMPods or {} --ECM usage
 
 function ENT:Initialize()
 
@@ -48,11 +47,11 @@ function ENT:Initialize()
 end
 
 function ENT:InitializeOnCollector()
-	ACE.ECMPods[self] = true
+	ACE.AddECMPod(self)
 end
 
 function ENT:OnRemoveCollectorData()
-	ACE.ECMPods[self] = nil
+	ACE.RemoveECMPod(self)
 end
 
 --ATGMs tracked

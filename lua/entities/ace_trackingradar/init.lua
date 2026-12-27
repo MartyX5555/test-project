@@ -7,9 +7,6 @@ DEFINE_BASECLASS("ace_base")
 
 local ACE = ACE or {}
 
-ACE.radarEntities = ACE.radarEntities or {} --for tracking radar usage
-ACE.radarIDs = ACE.radarIDs or {} --ID radar purpose
-ACE.ECMPods = ACE.ECMPods or {} --for jamming radars
 
 function ENT:Initialize()
 
@@ -46,13 +43,11 @@ function ENT:Initialize()
 end
 
 function ENT:InitializeOnCollector()
-	ACE.radarEntities[self] = self:EntIndex()
-	ACE.radarIDs[self] = id
+	ACE.AddRadarEmitter(self)
 end
 
 function ENT:OnRemoveCollectorData()
-	ACE.radarEntities[self] = nil
-	ACE.radarIDs[self] = nil
+	ACE.RemoveRadarEmitter(self)
 end
 
 local function SetConeParameters( Radar )
@@ -200,15 +195,7 @@ function ENT:Think()
 
 	if self.Active and self.Legal then
 
-		local radID = ACE.radarIDs[self]
-		self.IsJammed = 0
-		for _, scanEnt in pairs(ACE.ECMPods) do
-
-			if scanEnt.CurrentlyJamming == radID then
-				self.IsJammed = 1
-			end
-
-		end
+		self.IsJammed = ACE.GetJamStrength(self) > 0 and 1 or 0
 
 		self:TriggerWireOutput("IsJammed", self.IsJammed )
 		self.OutputData.IsJammed = self.IsJammed
