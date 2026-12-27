@@ -371,6 +371,67 @@ suite("jamming", function()
 	end
 end)
 
+suite("new_guidances", function()
+	base = Vector(-4000, -4000, 1500)
+	local function guid(name, m)
+		local g = table.Copy(ACE.Guidance[name])
+		g:Init()
+		g:Configure(m)
+		return g
+	end
+
+	for name, weapon in pairs({ AntiRadiation = "AGM-45 ASM", SACLOS = "9M311 SAM", Beam_Riding = "AT-3 ASM", Top_Attack_IR = "FGM-148 ASM", Semiactive = "9M311 SAM" }) do
+		check(table.HasValue(ACE.Weapons.Guns[weapon].guidance, name), weapon .. " offers " .. name)
+		check(ACE.Guidance[name]:GetDisplayConfig(weapon), name .. " display")
+		check(ACEM.CreateConfigurable(name, ACE.Guidance, { Id = weapon }, "guidance"), name .. " can be loaded")
+	end
+
+	local r = rack()
+	local m = missile("AGM-45 ASM")
+	m:SetAngles(angle_zero)
+	m.Launcher = r
+
+	local arm = guid("AntiRadiation", m)
+	local radar = spawn("ace_trackingradar", base + Vector(3000, 0, 0))
+	ACE.AddRadarEmitter(radar)
+	radar.Active = false
+	check(not arm:GetGuidance(m).TargetPos, "a silent radar is not seen")
+	radar.Active, arm.LastSeek = true, 0
+	check(arm:GetGuidance(m).TargetPos and arm.Target == radar, "locks an emitting radar")
+	radar.Active = false
+	check(not arm:GetGuidance(m).TargetPos and arm.Target == radar, "loses it while silent")
+	radar.Active = true
+	check(arm:GetGuidance(m).TargetPos, "and picks it up again")
+
+	local saclos = guid("SACLOS", m)
+	r:SetPos(base)
+	r.TargetPos = vector_origin
+	check(not saclos:GetGuidance(m).TargetPos, "no point, no command")
+	r.TargetPos = base + Vector(2000, 100, 0)
+	check(saclos:GetGuidance(m).TargetPos == r.TargetPos, "flies to the launcher's point")
+	ACE.Jam(m, 1, 1)
+	check(not saclos:GetGuidance(m).TargetPos, "jamming cuts the command")
+
+	local beam = guid("Beam_Riding", m)
+	check(not beam:GetGuidance(m).TargetPos, "jamming breaks the beam")
+	m.JamUntil = 0
+	m:SetPos(base + Vector(1000, 200, 0))
+	local out = beam:GetGuidance(m).TargetPos
+	local origin, dir = r:GetPos(), r:GetForward()
+	check(out and (out - origin):GetNormalized():Dot(dir) > 0.999 and out:Distance(origin) > m:GetPos():Distance(origin), "aims down the beam, ahead")
+
+	m:SetPos(base)
+	local top = guid("Top_Attack_IR", m)
+	local hot = hotProp(base + Vector(5000, 0, 0), 800)
+	top.Target = hot
+	top.CheckTarget = function() end
+	check(math.abs(top:GetGuidance(m).TargetPos.z - (hot:GetPos().z + 25)) < 1, "straight on the rail")
+	m.Launched = true
+	check(top:GetGuidance(m).TargetPos.z > hot:GetPos().z + 500, "climbs when far")
+	m:SetPos(base + Vector(4000, 0, 0))
+	check(math.abs(top:GetGuidance(m).TargetPos.z - (hot:GetPos().z + 25)) < 1, "dives when close")
+end)
+
 suite("review_fixes", function()
 	base = Vector(-4000, 0, 1500)
 	local t = list.Get("SPECSRoundTypes")

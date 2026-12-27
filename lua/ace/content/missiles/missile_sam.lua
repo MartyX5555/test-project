@@ -210,15 +210,15 @@ ACE.RegisterWeapon("9M311 SAM", {										-- id
 	},
 
 	ent        = "ace_rack",					-- A workaround ent which spawns an appropriate rack for the missile.
-	guidance   = {"Dumb", "Laser"},
+	guidance   = {"Dumb", "SACLOS", "Semiactive"},
 	fuses      = {"Contact", "Radio", "Optical"},
 
 	racks = {										-- a whitelist for racks that this missile can load into.
 				["1x 9m311"] = true
 			},
 
-	seekcone           = 15,									-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
-	viewcone           = 60,									-- getting outside this cone will break the lock.  Divided by 2.
+	seekcone           = 6,									-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
+	viewcone           = 70,									-- getting outside this cone will break the lock.  Divided by 2.
 
 	agility            = 0.8,										-- multiplier for missile turn-rate.
 	armdelay           = 0.00,									-- minimum fuse arming delay

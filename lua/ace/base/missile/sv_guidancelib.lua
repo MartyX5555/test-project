@@ -178,3 +178,144 @@ function Lib.Cluster(entities, radius, weigh)
 
 	return clusters
 end
+
+--[[
+	Everything with line of sight that could hold heat, within the seeker's distance limits.
+	Uses self.MinimumDistance and self.MaximumDistance.
+]]--
+function Lib.HeatSources(self, missile)
+
+	local ScanArray = ACE.GlobalEntities
+	if not next(ScanArray) then return {} end
+
+	local missilePos       = missile:GetPos()
+	local WhitelistEnts    = {}
+
+	for scanEnt, _ in pairs(ScanArray) do
+
+		-- skip any invalid entity
+		if not IsValid(scanEnt) then continue end
+		if not scanEnt.Heat and ACE.HasParent(scanEnt) then continue end
+
+		local entpos = scanEnt:GetPos()
+		local dist = (entpos - missilePos):Length()
+
+		-- skip any ent outside of minimun distance
+		if dist < self.MinimumDistance then continue end
+
+		-- skip any ent far than maximum distance
+		if dist > self.MaximumDistance then continue end
+
+		if ACE.GuidanceLib.HasWorldLOS(missilePos, entpos) then
+			table.insert(WhitelistEnts, scanEnt)
+		end
+
+	end
+
+	return WhitelistEnts
+end
+
+--[[
+	The entity or flare cloud an infrared seeker prefers among found, and its score (NULL if none).
+	Heat is read with self.SeekSensitivity against self.HeatAboveAmbient, clouds are discounted
+	by self.IRCCM and everything must be inside self.ViewCone and the seek gate.
+]]--
+function Lib.BestHeatTarget(self, missile, found)
+
+	-- Part 2: separate non-flares and flares
+	if not next(found) then return NULL, 0 end
+
+	local nonFlares = {}
+	local flares = {}
+
+	for _, classifyent in ipairs(found) do
+		if classifyent:GetClass() == "ace_flare" then
+			table.insert(flares, classifyent)
+		else
+			table.insert(nonFlares, classifyent)
+		end
+	end
+
+	local missilePos = missile:GetPos()
+	local forward = missile:GetForward()
+	local refDir, effSeekCone = Lib.ComputeSeekGate(self, missile, missilePos)
+	local heatThreshold = ACE.AmbientTemp + self.HeatAboveAmbient
+
+	local bestScore = -math.huge
+	local bestEnt = NULL
+
+	-- Evaluate non-flare entities
+	for _, classifyent in ipairs(nonFlares) do
+		local entpos = classifyent:WorldSpaceCenter()
+		local difpos = entpos - missilePos
+		local dist = difpos:Length()
+		local heat
+
+		-- If the target is a heat emitter, track its heat
+		if classifyent.Heat then
+			heat = self.SeekSensitivity * classifyent.Heat
+		else
+			-- Otherwise track friction heat, skipping immovable physics props
+			local physEnt = classifyent:GetPhysicsObject()
+			if IsValid(physEnt) and not physEnt:IsMoveable() then continue end
+
+			heat = ACE.InfraredHeatFromProp(self, classifyent, dist)
+		end
+
+		-- Skip if not hotter than AmbientTemp in deg C
+		if heat <= heatThreshold then continue end
+
+		local candDir = difpos:GetNormalized()
+		if Lib.AngleBetween(forward, candDir) > self.ViewCone then continue end
+
+		local gateAng = Lib.AngleBetween(refDir, candDir)
+		if gateAng > effSeekCone then continue end
+
+		local alignMul = Lib.GateAlignment(gateAng, effSeekCone)
+		local score = heat * alignMul
+		if score > bestScore then
+			bestScore = score
+			bestEnt = classifyent
+		end
+	end
+
+	-- Evaluate flare thermal clusters (skipped entirely if IRCCM >= 1)
+	if self.IRCCM < 1 and next(flares) then
+		-- A cloud weighs the heat the seeker reads from it
+		local clusters = Lib.Cluster(flares, ACE.FlareClusterRadius, function(flare)
+			return self.SeekSensitivity * (flare.Heat or 0)
+		end)
+
+		for _, cluster in ipairs(clusters) do
+			local scaledHeat = cluster.weight * (1 - self.IRCCM)
+			if scaledHeat <= heatThreshold then continue end
+
+			local bestDistSqr = math.huge
+			local repEnt = nil
+			for _, flare in ipairs(cluster.ents) do
+				local dSqr = flare:WorldSpaceCenter():DistToSqr(cluster.pos)
+				if dSqr < bestDistSqr then
+					bestDistSqr = dSqr
+					repEnt = flare
+				end
+			end
+
+			if not IsValid(repEnt) then continue end
+
+			local candDir = (cluster.pos - missilePos):GetNormalized()
+			if Lib.AngleBetween(forward, candDir) > self.ViewCone then continue end
+
+			local gateAng = Lib.AngleBetween(refDir, candDir)
+			if gateAng > effSeekCone then continue end
+
+			local alignMul = Lib.GateAlignment(gateAng, effSeekCone)
+			local score = scaledHeat * alignMul
+			if score > bestScore then
+				bestScore = score
+				bestEnt = repEnt
+			end
+		end
+	end
+
+	return bestEnt, bestScore
+end

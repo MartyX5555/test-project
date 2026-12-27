@@ -50,7 +50,7 @@ ACE.RegisterWeapon("AGM-114 ASM", {						--id
 	},
 
 	ent        = "ace_rack",				-- A workaround ent which spawns an appropriate rack for the missile.
-	guidance   = {"Dumb", "Laser"},
+	guidance   = {"Dumb", "Laser", "Radar"},
 	fuses      = {"Contact", "Optical"},
 
 	racks	= {									-- a whitelist for racks that this missile can load into.
@@ -103,7 +103,7 @@ ACE.RegisterWeapon("AGM-45 ASM", {						-- id
 	},
 
 	ent		= "ace_rack",				-- A workaround ent which spawns an appropriate rack for the missile.
-	guidance	= {"Dumb", "Radar", "Laser", "Infrared"},
+	guidance	= {"Dumb", "AntiRadiation"},
 	fuses	= {"Contact", "Timed"},
 
 	racks	= {									-- a whitelist for racks that this missile can load into.
@@ -114,8 +114,8 @@ ACE.RegisterWeapon("AGM-45 ASM", {						-- id
 					["6xUARRK"] = true
 				},
 
-	seekcone   = 5,									-- why do you need a big seeker cone if yuo're firing vs a SAM site?
-	viewcone   = 10,								-- I don't think a fucking SAM site should have to dodge much >_>
+	seekcone   = 15,									-- why do you need a big seeker cone if yuo're firing vs a SAM site?
+	viewcone   = 50,								-- I don't think a fucking SAM site should have to dodge much >_>
 
 	agility    = 0.03,								-- multiplier for missile turn-rate.  --was 0.08
 	ghosttime  = 0.2,									-- Time where this missile will be unable to hit surfaces, in seconds
@@ -158,7 +158,7 @@ ACE.RegisterWeapon("AGM-122 ASM", {						-- id
 	},
 
 	ent		= "ace_rack",				-- A workaround ent which spawns an appropriate rack for the missile.
-	guidance	= {"Dumb", "Radar", "Infrared"},
+	guidance	= {"Dumb", "AntiRadiation"},
 	fuses	= {"Contact", "Optical"},
 
 	racks	= {									-- a whitelist for racks that this missile can load into.
@@ -169,8 +169,8 @@ ACE.RegisterWeapon("AGM-122 ASM", {						-- id
 					["1xRK_small"] = true
 				},
 
-	seekcone   = 7.5,								-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 25
-	viewcone   = 14,								-- getting outside this cone will break the lock.  Divided by 2.
+	seekcone   = 15,								-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 25
+	viewcone   = 50,								-- getting outside this cone will break the lock.  Divided by 2.
 
 	agility    = 0.3,								-- multiplier for missile turn-rate.  --was 0.3
 	ghosttime  = 0.2,									-- Time where this missile will be unable to hit surfaces, in seconds

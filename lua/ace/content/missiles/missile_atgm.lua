@@ -48,7 +48,8 @@ ACE.RegisterWeapon("BGM-71E ASM", {								-- id
 	},
 
 	ent			= "ace_rack",						-- A workaround ent which spawns an appropriate rack for the missile.
-	guidance	= {"Dumb", "Wire"},
+	guidance	= {"Dumb", "Wire", "Beam_Riding"},
+	viewcone	= 90,
 	fuses		= {"Contact", "Optical", "Plunging"},
 
 	racks	= {											-- a whitelist for racks that this missile can load into.
@@ -97,7 +98,7 @@ ACE.RegisterWeapon("9M133 ASM", {									-- id
 	},
 
 	ent			= "ace_rack",						-- A workaround ent which spawns an appropriate rack for the missile.
-	guidance	= {"Dumb", "Laser"},
+	guidance	= {"Dumb", "Laser", "Beam_Riding"},
 	fuses		= {"Contact", "Optical"},
 
 
@@ -152,7 +153,8 @@ ACE.RegisterWeapon("AT-3 ASM", { --id
 	},
 
 	ent			= "ace_rack",						-- A workaround ent which spawns an appropriate rack for the missile.
-	guidance	= {"Dumb", "Wire"},
+	guidance	= {"Dumb", "Wire", "Beam_Riding"},
+	viewcone	= 60,
 	fuses		= {"Contact", "Optical"},
 
 	racks	= {											-- a whitelist for racks that this missile can load into.
@@ -205,7 +207,7 @@ ACE.RegisterWeapon("Ataka ASM", { --id
 	},
 
 	ent			= "ace_rack",						-- A workaround ent which spawns an appropriate rack for the missile.
-	guidance	= {"Dumb", "Laser"},
+	guidance	= {"Dumb", "Laser", "Beam_Riding"},
 	fuses		= {"Contact", "Optical"},
 
 	racks	= {											-- a whitelist for racks that this missile can load into.
@@ -258,7 +260,7 @@ ACE.RegisterWeapon("AT-2 ASM", { --id
 	},
 
 	ent				= "ace_rack",						-- A workaround ent which spawns an appropriate rack for the missile.
-	guidance		= {"Dumb", "Laser", "Wire"},
+	guidance		= {"Dumb", "Laser", "Wire", "Beam_Riding"},
 
 	fuses			= {"Contact", "Optical"},
 	viewcone		= 90,										-- getting outside this cone will break the lock.  Divided by 2.
@@ -310,12 +312,12 @@ ACE.RegisterWeapon("FGM-148 ASM", {
 	},
 
 	ent				= "ace_rack",						-- A workaround ent which spawns an appropriate rack for the missile.
-	guidance		= {"Dumb", "Infrared","Laser"},				-- here you have Laser for those top attacks, feel free to build one.
+	guidance		= {"Dumb", "Infrared", "Top_Attack_IR"},
 
 	fuses			= {"Contact", "Optical"},
 
 	seekcone		= 3.75,										-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 25
-	viewcone		= 50,										-- getting outside this cone will break the lock.  Divided by 2.
+	viewcone		= 60,										-- getting outside this cone will break the lock.  Divided by 2.
 	racks			= {											-- a whitelist for racks that this missile can load into.
 					["1x Javelin"] = true
 					},

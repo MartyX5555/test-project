@@ -51,7 +51,7 @@ ACE.RegisterWeapon("WalleyeGBU", {						-- id
 	},
 
 	ent		= "ace_rack",			-- A workaround ent which spawns an appropriate rack for the missile.
-	guidance	= {"Dumb", "Laser", "GPS"},
+	guidance	= {"Dumb", "Laser", "GPS", "Infrared"},
 	fuses	= {"Contact", "Timed", "Optical", "Cluster"},
 
 	racks	= {									-- a whitelist for racks that this missile can load into.
