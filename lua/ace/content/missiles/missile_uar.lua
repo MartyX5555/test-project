@@ -171,7 +171,7 @@ ACE.RegisterWeapon("HVAR ASR", { --id
 
 	round	= {
 		model             = "models/missiles/hvar.mdl",
-		rackmdl           = "models/missiles/hvar.mdl",
+		rackmdl           = "models/missiles/hvar_folded.mdl",
 		maxlength         = 155,
 		casing            = 0.2,		-- thickness of missile casing, cm
 		armour            = 8,			-- effective armour thickness of casing, in mm
