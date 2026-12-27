@@ -1,0 +1,339 @@
+-- Guidance, rack and chaff suites. Results go to ACETest
+local made = {}
+local base = Vector(0, 0, 600)
+local log = ACETest.report
+
+local function spawn(class, pos, ang)
+	local ent = ents.Create(class)
+	ent:SetPos(pos or base)
+	ent:SetAngles(ang or angle_zero)
+	ent:Spawn()
+	made[#made + 1] = ent
+	return ent
+end
+
+local total = 0
+local function check(cond, label)
+	if not cond then error(label, 2) end
+	total = total + 1
+end
+
+local function suite(name, fn)
+	total = 0
+	local ok, err = pcall(fn)
+	log((ok and "PASS " or "FAIL ") .. name .. " checks=" .. total .. (ok and "" or " " .. tostring(err)))
+end
+
+local function missile(id, pos)
+	local m = spawn("ace_missile", pos)
+	m:InitializePhysics(ACE.Weapons.Guns[id].round.model)
+	m.BulletData = { Id = id, Caliber = 12.7, Type = "HE" }
+	return m
+end
+
+local function hotProp(pos, heat)
+	local p = ents.Create("prop_physics")
+	p:SetModel("models/hunter/blocks/cube025x025x025.mdl")
+	p:SetPos(pos)
+	p:Spawn()
+	p.Heat = heat
+	made[#made + 1] = p
+	return p
+end
+
+local function flare(pos, heat)
+	local f = ents.Create("ace_flare")
+	f:SetPos(pos)
+	f.Heat = heat
+	made[#made + 1] = f
+	return f
+end
+
+local function around(dist, yaw)
+	return base + Angle(0, yaw, 0):Forward() * dist
+end
+
+local bot = player.CreateNextBot("zz_test")
+
+local function rack()
+	local r = MakeACE_Rack(bot, base, angle_zero, "1xRK")
+	made[#made + 1] = r
+	return r
+end
+
+local function load(r, m)
+	r.MissilePorts[1].Missile = m
+	m.Launcher, m.PortId = r, 1
+end
+
+suite("rail_seeker", function()
+	local r = rack()
+	check(r.Inputs["Activate Guidance"], "input")
+	for _, name in ipairs({ "AcquiredTarget", "LockProgress", "TargetDirection", "Current Missile", "Missile Info" }) do check(r.Outputs[name], "output " .. name) end
+	local m = missile("AIM-9 AAM")
+	local polls = 0
+	m.Guidance = { Name = "Stub", SeekerWarmup = 0.5, LockProgress = 1, GetGuidance = function() polls = polls + 1 return { TargetPos = base + Vector(1000, 0, 0) } end }
+	load(r, m)
+	r.TargetPos = base + Vector(500, 50, 0)
+	r:TriggerInput("Activate Guidance", 1)
+	r:Think()
+	check(polls == 0, "warmup")
+	r.SeekerReadyTime, r.NextRailSeek = 0, 0
+	r:Think()
+	check(polls == 1 and m.SlavePos == r.TargetPos, "poll with SlavePos")
+	check(r.Outputs.AcquiredTarget.Value == 1 and r.Outputs.LockProgress.Value == 1, "acquired")
+	r:TriggerInput("Activate Guidance", 0)
+	check(r.Outputs.AcquiredTarget.Value == 0 and not m.SlavePos, "reset")
+end)
+
+suite("gate_irccm_iog", function()
+	local m = missile("AIM-9 AAM")
+	local ir = table.Copy(ACE.Guidance.Infrared)
+	ir:Init()
+	ir:Configure(m)
+	check(math.abs(ir.SeekCone - 21) < 0.01 and ir.IRCCM == 0.5 and ir.SeekReduction == 0.3, "AIM-9 values")
+	local list = {}
+	ir.GetWhitelistedEntsInCone = function() return list end
+	local function lock() ir.LastSeek = 0 return (ir:AcquireLock(m)) end
+	local target = hotProp(around(3000, 0), 500)
+	local lateral = hotProp(around(3000, 8), 5000)
+	list = { target, lateral }
+	check(lock() == lateral, "hotter lateral wins before lock")
+	ir.Target = target
+	check(lock() == target, "gate rejects lateral once locked")
+	ir.IRCCM = 0
+	list = { target, flare(around(3000, 2), 300) }
+	check(lock() == target, "single flare loses")
+	list[#list + 1] = flare(around(3000, 2.1), 300)
+	list[#list + 1] = flare(around(3000, 1.9), 300)
+	check(lock():GetClass() == "ace_flare", "cluster wins")
+	ir.IRCCM = 0.5
+	check(lock() == target, "irccm attenuates")
+	ir.IRCCM = 1
+	list[#list + 1] = flare(around(3000, 2), 900)
+	check(lock() == target, "irccm 1 ignores")
+	ir.Target, ir.PendingTarget, ir.LockProgress, ir.LockTime, ir.IRCCM = nil, nil, 0, 1, 0
+	list = { target }
+	local function seek() ir.LastSeek, ir.LastSeekTime = 0, CurTime() - 0.5 ir:CheckTarget(m) end
+	seek()
+	check(ir.LockProgress == 0, "first look earns nothing")
+	seek()
+	check(not IsValid(ir.Target) and ir.LockProgress == 0.5, "lock builds")
+	seek()
+	check(ir.Target == target, "lock completes")
+
+	local g = missile("AIM-9 AAM", base + Vector(0, 0, 400))
+	g.Guidance = { Name = "Stub", GetGuidance = function() return {} end }
+	g.Fuse = { GetDetonate = function() return false end, IsArmed = function() return false end }
+	g.Launched, g.InRack, g.CanTrack, g.Filter = true, false, true, { g }
+	g.CurPos, g.CurDir, g.LastVel = base + Vector(0, 0, 400), Vector(1, 0, 0), Vector(10, 0, 0)
+	g.Gravity, g.MinimumSpeed, g.Agility, g.guidanceInac, g.ForceTdelay, g.TrackDelay = 600, 1000, 1, 0, 0, 0
+	g.FinMultiplier, g.DragCoef, g.DragCoefFlight, g.Motor, g.CutoutTime, g.FlightTime = 0.02, 0, 0, 0, 0, 0
+	g.GhostPeriod = CurTime() + 100
+	g.RotAxis, g.TorqueMul, g.Inertia, g.RotMultipler = Vector(), 1, 1, 1
+	local last = base + Vector(2000, 0, 0)
+	g.LastTargetPos, g.TargetVelocity, g.IOGEndTime = last, Vector(100, 0, 0), CurTime() + 1
+	g:PerformFlight(0.1)
+	check(g.IOGTargetPos and g.IOGTargetPos:Distance(last + Vector(10, 0, 0)) < 0.1, "iog extrapolates")
+	g.IOGEndTime = CurTime() - 1
+	g:PerformFlight(0.1)
+	check(not g.IOGTargetPos and not g.LastTargetPos, "iog expires")
+end)
+
+suite("radar_sarh_arh_rwr", function()
+	local r = rack()
+	local radar = spawn("ace_trackingradar", base + Vector(0, 100, 0))
+	radar.Active, radar.Legal, radar.IsJammed = true, true, 0
+	check(r:Link(radar) and r.LinkedRadar == radar, "link")
+	check(not r:Link(radar), "duplicate link")
+	r:PreEntityCopy()
+	check(r.EntityMods.ACFRadarLink.entity == radar:EntIndex(), "dupe stores link")
+	check(r:Unlink(radar) and not IsValid(r.LinkedRadar), "unlink")
+	r:PostEntityPaste(bot, r, { [radar:EntIndex()] = radar })
+	check(r.LinkedRadar == radar, "paste restores link")
+	local target = hotProp(base + Vector(2000, 0, 0), 500)
+	local function track(pos, age) radar.TrackedTargets = { [target] = { Pos = pos, Vel = Vector(), LastDetection = CurTime() - (age or 0) } } end
+	local m = missile("AIM-9 AAM")
+	local sarh = table.Copy(ACE.Guidance.Semiactive)
+	sarh:Init()
+	sarh:Configure(m)
+	sarh.LockTime = 0
+	local function ask() sarh.LastSeek = 0 return sarh:GetGuidance(m) end
+	track(target:GetPos())
+	check(not ask().TargetPos, "needs radar")
+	m.LinkedRadar, m.Launched = radar, true
+	check(ask().TargetPos, "guides on fresh track")
+	track(target:GetPos(), ACE.SARHMaxDetectionAge + 1)
+	check(not ask().TargetPos, "drops stale track")
+	local a = missile("AIM-120 AAM", base + Vector(0, -100, 0))
+	a.LinkedRadar, a.Launched = radar, true
+	local arh = table.Copy(ACE.Guidance.Radar)
+	arh:Init()
+	arh:Configure(a)
+	a.Guidance = arh
+	track(a:GetPos() + Vector(arh.PitbullRange + 2000, 0, 0))
+	check(arh:GetGuidance(a).TargetPos and not arh.IsPitbull, "datalink")
+	track(a:GetPos() + Vector(2000, 0, 0))
+	arh:GetGuidance(a)
+	check(arh.IsPitbull and ACE.ActiveRadarMissiles[a], "pitbull")
+	radar:SetPos(base)
+	radar.LastSARHGuideTime = CurTime()
+	for _, class in ipairs({ "ace_rwr_dir", "ace_rwr_sphere" }) do
+		local rwr = spawn(class, base + Vector(1000, 0, 0), Angle(0, 180, 0))
+		rwr:SetActive(true)
+		rwr.IsLegal, rwr.LegalTick, rwr.checkLegalIn = true, 0, 1000
+		rwr:Think()
+		check(rwr.Outputs.LaunchWarning.Value == 1, class .. " raises")
+		radar.LastSARHGuideTime = 0
+		local saved = ACE.ActiveRadarMissiles
+		ACE.ActiveRadarMissiles = {}
+		rwr:Think()
+		check(rwr.Outputs.LaunchWarning.Value == 0, class .. " clears")
+		ACE.ActiveRadarMissiles = saved
+		radar.LastSARHGuideTime = CurTime()
+	end
+	a:Dismount()
+	check(not ACE.ActiveRadarMissiles[a], "dismount clears list")
+end)
+
+suite("rack_destroy_repair", function()
+	local r = rack()
+	r:SetPortDamaged(1, true)
+	r:ACE_OnRepair()
+	check(not r.MissilePorts[1].IsDamaged and not r.IsRackDamaged, "repair")
+	local dismounts, detonations = 0, 0
+	local m = missile("AIM-9 AAM")
+	m.Dismount = function() dismounts = dismounts + 1 end
+	m.Detonate = function() detonations = detonations + 1 end
+	load(r, m)
+	r.MissilePorts[1].OccupiedBy = m
+	r:OnRemove()
+	check(dismounts == 1 and detonations == 0, "OnRemove dismounts")
+	local original = ACE.PropDamage
+	ACE.PropDamage = function() return { Kill = true, Damage = 1, Overkill = 1, Loss = 0 } end
+	local ok, err = pcall(function() r:ACE_OnDamage(r, {}, 1, 0, bot) r:ACE_OnDamage(r, {}, 1, 0, bot) end)
+	ACE.PropDamage = original
+	check(ok, "lethal damage " .. tostring(err))
+	check(detonations == 1 and r.RackDestroying, "detonates once")
+end)
+
+suite("chaff", function()
+	base = Vector(-4000, 0, 1500)
+	local function chaff(pos, sig, age)
+		local c = ents.Create("ace_chaff")
+		c.Life, c.RadarSig = 10, sig
+		c:SetPos(pos)
+		c:Spawn()
+		c:GetPhysicsObject():EnableMotion(false)
+		c.SpawnTime = CurTime() - (age or 0)
+		made[#made + 1] = c
+		return c
+	end
+	local m = missile("AIM-120 AAM")
+	local g = table.Copy(ACE.Guidance.Radar)
+	g:Init()
+	g:Configure(m)
+	check(g.IRCCM == 0.7 and g.ViewCone == 110, "AIM-120 values")
+	local target = hotProp(around(3000, 0), 0)
+	local function seduce(irccm)
+		g.Target, g.IRCCM, g.LastSeek = target, irccm, 0
+		g:CheckTarget(m)
+		return g.Target
+	end
+	local first = chaff(around(3000, 1), 2)
+	check(first.Heat == 0 and first:GetClass() == "ace_chaff" and first.IsChaff, "chaff entity")
+	check(seduce(0).IsChaff, "strong chaff takes the lock")
+	check(seduce(1) == target, "irccm 1 ignores chaff")
+	first.RadarSig = 1
+	check(seduce(0.7) == target, "weak chaff loses at irccm 0.7")
+	for i = 1, 5 do chaff(around(3000, 1 + i * 0.05), 1.2) end
+	check(seduce(0.7).IsChaff, "cloud of chaff wins at irccm 0.7")
+	for _, e in ipairs(made) do if IsValid(e) and e.IsChaff then e.SpawnTime = CurTime() - 9.5 end end
+	check(seduce(0.7) == target, "aged chaff loses")
+end)
+
+
+suite("review_fixes", function()
+	base = Vector(-4000, 0, 1500)
+	local t = list.Get("SPECSRoundTypes")
+	check(t.CHF and t.CHF.name == "[CHF] - Chaff" and t.FLR.name == "[FLR] - Flare", "chaff and flare in the menu")
+
+	for _, name in ipairs({ "Infrared", "Radar", "Semiactive" }) do
+		local m = missile("AIM-9 AAM")
+		local g = table.Copy(ACE.Guidance[name])
+		g:Init()
+		g:Configure(m)
+		local t2 = hotProp(base + Vector(3000, 0, 0), 500)
+		local radar = { GetClosestTrackedTarget = function() return t2, { Pos = t2:GetPos() } end }
+		g.GetWhitelistedEntsInCone = function() return { t2 } end
+		if name == "Radar" then g.AcquireLock = function() return t2 end end
+		local function look() g.LastSeek, g.LastSeekTime = 0, CurTime() - 20 g:CheckTarget(m, radar) return g.LockProgress end
+		check(look() == 0, name .. " first look earns nothing")
+		check(math.abs(look() - 0.625) < 0.01, name .. " a long pause counts as one look")
+	end
+
+	local m = missile("AIM-120 AAM")
+	local g = table.Copy(ACE.Guidance.Radar)
+	g:Init()
+	g:Configure(m)
+	local far = hotProp(base + Vector(12000, 0, 0), 0)
+	local tracked = {}
+	local radar = hotProp(base + Vector(0, 100, 0), 0)
+	radar.GetTrackedTargets = function() return tracked end
+	radar.GetClosestTrackedTarget = function() local e, v = next(tracked) return e, v end
+	m.LinkedRadar, m.Launched = radar, true
+	g.PitbullRange = 6000
+	g.AcquireLock = function() return NULL end
+	local function track(pos) tracked = { [far] = { Pos = pos, Vel = Vector(), LastDetection = CurTime() } } end
+	local function ask() g.LastSeek = 0 return g:GetGuidance(m) end
+	track(far:GetPos())
+	check(ask().TargetPos, "datalink guides")
+	tracked = {}
+	check(not ask().TargetPos and not IsValid(g.Target) and not g.IsPitbull, "lost datalink drops the target")
+	track(far:GetPos())
+	check(ask().TargetPos, "datalink recovers")
+	track(base + Vector(3000, 0, 0))
+	g.AcquireLock = function() return far end
+	ask()
+	check(g.IsPitbull and g.Target == far, "handover locks at once")
+	ACE.ActiveRadarMissiles[m] = nil
+
+	local c = spawn("ace_chaff", base)
+	check(c.Life >= 0.1, "empty countermeasure has a life")
+
+	local sm = missile("AIM-9 AAM")
+	local sarh = table.Copy(ACE.Guidance.Semiactive)
+	sarh:Init()
+	sarh:Configure(sm)
+	local function try(ang, slave)
+		local pos = base + Angle(0, ang, 0):Forward() * 3000
+		local p = hotProp(pos, 0)
+		sarh.Target, sarh.PendingTarget, sarh.LockProgress, sarh.LockTime, sarh.LastSeek = nil, nil, 0, 0, 0
+		sm.SlavePos = slave and pos or nil
+		sarh:CheckTarget(sm, { GetClosestTrackedTarget = function() return p, { Pos = pos } end })
+		return sarh.Target == p
+	end
+	check(try(sarh.SeekCone - 3), "sarh inside seek cone")
+	check(not try(sarh.SeekCone + 10), "sarh outside seek cone")
+	check(try(sarh.SeekCone + 10, true), "sarh designated off the nose")
+	check(not try(sarh.ViewCone + 10, true), "sarh beyond view cone")
+
+	local im = missile("AIM-9 AAM")
+	local ir = table.Copy(ACE.Guidance.Infrared)
+	ir:Init()
+	ir:Configure(im)
+	ir.CheckTarget = function() end
+	ir.Target = hotProp(base + Vector(3000, 0, 0), 500)
+	ir:GetGuidance(im)
+	im.TargetVelocity = Vector(700, 0, 0)
+	ir.Target = hotProp(base + Vector(3000, 200, 0), 500)
+	ir.LastTrackTime = CurTime() - 0.1
+	ir:GetGuidance(im)
+	check(im.TargetVelocity == Vector(700, 0, 0), "switching target keeps the velocity")
+end)
+
+for _, ent in ipairs(made) do
+	if IsValid(ent) then ent:Remove() end
+end
+if IsValid(bot) then bot:Kick("test done") end
+ACETest.done = true
