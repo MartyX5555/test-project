@@ -182,5 +182,26 @@ function ENT:Think()
 	self:TriggerWireOutput("Energy", self.OutOfEnergy and 0 or math.Round(self.JamEnergy) )
 	self:TriggerWireOutput("JamCount", self.CurrentlyJamming )
 
+	self:UpdateOverlayText()
+
 	return true
+end
+
+function ENT:UpdateOverlayText()
+
+
+	local text = "Status: " .. (self.Active and "On" or "Off") .. "\n\n"
+	text = text .. "Energy: " .. math.Round((self.JamEnergy / Capacity) * 100) .. "%\n\n"
+
+	if self.CurrentlyJamming > 0 then
+		text = text .. self.CurrentlyJamming .. " Targets Jammed\n\n"
+	end
+
+	text = text .. "Max Cone Towards Target: " .. (BeamAngle * 2) .. " deg"
+
+	if self.OutOfEnergy then
+		text = text .. "\n\nWarning: Out of energy!"
+	end
+
+	self:SetWireOverlayText( text )
 end

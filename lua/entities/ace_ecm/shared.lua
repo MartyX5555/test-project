@@ -1,6 +1,6 @@
 DEFINE_BASECLASS("ace_base")
 ENT.Type                    = "anim"
-ENT.PrintName               = "ACE - ECM"
+ENT.PrintName               = "Electronic Countermeasure Pod"
 ENT.Author                  = "RDC"
 ENT.Category                = "ACE - SpecialEntities"
 ENT.WireDebugName           = "ACE - ECM"
