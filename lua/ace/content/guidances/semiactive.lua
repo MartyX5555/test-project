@@ -9,21 +9,8 @@ Guidance.SeekDelay = 0.5 -- Guidance instance must wait this long between target
 Guidance.SeekCone = 20 -- Cone to acquire targets within.
 Guidance.ViewCone = 25 -- Cone to retain targets within.
 
-local function ClearLock(self)
-	self.Target = nil
-	self.PendingTarget = nil
-	self.LockProgress = 0
-	self.LastTargetPos = nil
-	self.LastTrackTime = nil
-end
-
 function Guidance:Init()
-	self.LastSeek = CurTime() - self.SeekDelay - 0.000001
-	self.LastSeekTime = nil
-	self.PendingTarget = nil
-	self.LockProgress = 0
-	self.LastTrackTime = nil
-	self.LastTargetPos = nil
+	ACE.GuidanceLib.StartSeeker(self)
 end
 
 function Guidance:Configure(missile)
@@ -37,7 +24,7 @@ end
 function Guidance:GetGuidance(missile)
 	local radar = missile.LinkedRadar
 	if not (IsValid(radar) and radar.GetTrackedTargets) then
-		ClearLock(self)
+		ACE.GuidanceLib.DropLock(self)
 		return {}
 	end
 
@@ -55,7 +42,7 @@ function Guidance:GetGuidance(missile)
 
 	local entry = tracked[self.Target]
 	if not entry or (now - (entry.LastDetection or 0)) > maxAge then
-		ClearLock(self)
+		ACE.GuidanceLib.DropLock(self)
 		return {}
 	end
 
@@ -66,25 +53,16 @@ function Guidance:GetGuidance(missile)
 	local dot = mfo:Dot(mdir)
 
 	if dot < self.ViewConeCos then
-		ClearLock(self)
+		ACE.GuidanceLib.DropLock(self)
 		return {}
 	end
 
-	if entry.Vel then
-		missile.TargetVelocity = entry.Vel
-	elseif self.LastTargetPos and self.LastTrackTime and now > self.LastTrackTime then
-		missile.TargetVelocity = (targetPos - self.LastTargetPos) / (now - self.LastTrackTime)
-	end
-
-	self.LastTargetPos = targetPos
-	self.LastTrackTime = now
-	missile.LastTargetPos = targetPos
+	ACE.GuidanceLib.TrackTarget(self, missile, targetPos, entry.Vel)
 
 	if missile.Launched then
 		radar.LastSARHGuideTime = now
 	end
 
-	self.TargetPos = targetPos
 	return { TargetPos = targetPos, ViewCone = self.ViewCone }
 end
 
@@ -94,11 +72,9 @@ function Guidance:CheckTarget(missile, radar)
 	local curTime = CurTime()
 	if self.LastSeek + self.SeekDelay > curTime then return end
 
-	local prevSeekTime = self.LastSeekTime
 	self.LastSeek = curTime
 
-	local dt = prevSeekTime and math.max(curTime - prevSeekTime, 0) or self.SeekDelay
-	self.LastSeekTime = curTime
+	local dt = ACE.GuidanceLib.SeekElapsed(self)
 
 	local cand, entry = radar:GetClosestTrackedTarget(missile.SlavePos)
 	if IsValid(cand) and entry then
@@ -112,31 +88,7 @@ function Guidance:CheckTarget(missile, radar)
 		end
 	end
 
-	if IsValid(cand) then
-		if self.PendingTarget ~= cand then
-			self.PendingTarget = cand
-			self.LockProgress = 0
-			dt = 0 -- nothing has been tracked yet
-		end
-
-		dt = math.min(dt, self.SeekDelay) -- time spent not looking does not count
-
-		if self.LockTime <= 0 then
-			self.LockProgress = 1
-			self.Target = cand
-		else
-			local step = dt / self.LockTime
-			self.LockProgress = math.min(self.LockProgress + step, 1)
-			if self.LockProgress >= 1 then
-				self.Target = cand
-			end
-		end
-	else
-		self.LockProgress = math.max((self.LockProgress or 0) - (2 * dt / math.max(self.LockTime, 0.001)), 0)
-		if self.LockProgress <= 0 then
-			self.PendingTarget = nil
-		end
-	end
+	ACE.GuidanceLib.AdvanceLock(self, cand, dt)
 end
 
 function Guidance:GetDisplayConfig(Type)

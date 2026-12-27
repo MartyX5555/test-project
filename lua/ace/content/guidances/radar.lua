@@ -13,86 +13,41 @@ Guidance.MinimumDistance = 393.7 -- Minimum distance for a target to be consider
 --Currently acquired target.
 --Guidance.Target = nil
 
-local function AngleBetweenDirs(a, b)
-	return math.deg(math.acos(math.Clamp(a:Dot(b), -1, 1)))
-end
-
-local function ComputeSeekGate(self, missile, missilePos)
-	local forward = missile:GetForward()
-
-	if IsValid(self.Target) then
-		return (self.Target:WorldSpaceCenter() - missilePos):GetNormalized(), self.SeekCone * self.SeekReduction
-	elseif missile.IOGTargetPos then
-		return (missile.IOGTargetPos - missilePos):GetNormalized(), self.SeekCone * self.SeekReduction
-	elseif missile.SlavePos then
-		local desiredDir = (missile.SlavePos - missilePos):GetNormalized()
-		local ang = AngleBetweenDirs(forward, desiredDir)
-		if ang > self.ViewCone then
-			local axis = forward:Cross(desiredDir)
-			if axis:LengthSqr() > 0.0001 then
-				local dirAng = forward:Angle()
-				dirAng:RotateAroundAxis(axis:GetNormalized(), self.ViewCone)
-				return dirAng:Forward(), self.SeekCone
-			end
-			return forward, self.SeekCone
-		end
-		return desiredDir, self.SeekCone
-	end
-
-	return forward, self.SeekCone
-end
-
 -- Groups nearby chaff and returns the strongest cloud inside the seek gate with its score
 local function FindBestChaff(self, missile, missilePos, refDir, effSeekCone)
 	if self.IRCCM >= 1 then return nil, 0 end
 
+	local Lib = ACE.GuidanceLib
 	local forward = missile:GetForward()
-	local radiusSqr = ACE.FlareClusterRadius * ACE.FlareClusterRadius
 	local now = CurTime()
-	local clusters = {}
+	local chaff = {}
 
 	for ent in pairs(ACE.GlobalEntities) do
-		if not (IsValid(ent) and ent.IsChaff) then continue end
-
-		local sig = ent.RadarSig * math.max(1 - (now - ent.SpawnTime) / ent.Life, 0)
-		if sig <= 0 then continue end
-
-		local pos = ent:WorldSpaceCenter()
-		local matched = nil
-
-		for _, cluster in ipairs(clusters) do
-			if cluster.pos:DistToSqr(pos) <= radiusSqr then
-				matched = cluster
-				break
-			end
-		end
-
-		if matched then
-			local total = matched.sig + sig
-			matched.pos = (matched.pos * matched.sig + pos * sig) / total
-			matched.sig = total
-		else
-			clusters[#clusters + 1] = { pos = pos, sig = sig, ent = ent }
-		end
+		if IsValid(ent) and ent.IsChaff then chaff[#chaff + 1] = ent end
 	end
+
+	-- A cloud weighs its radar signature, which fades over each strip's life
+	local clusters = Lib.Cluster(chaff, ACE.FlareClusterRadius, function(ent)
+		return ent.RadarSig * math.max(1 - (now - ent.SpawnTime) / ent.Life, 0)
+	end)
 
 	local bestEnt, bestScore = nil, 0
 
 	for _, cluster in ipairs(clusters) do
-		local scaled = cluster.sig * (1 - self.IRCCM)
+		local scaled = cluster.weight * (1 - self.IRCCM)
 		if scaled < ACE.ChaffMinSignature then continue end
 
 		local dir = (cluster.pos - missilePos):GetNormalized()
-		if AngleBetweenDirs(forward, dir) > self.ViewCone then continue end
+		if Lib.AngleBetween(forward, dir) > self.ViewCone then continue end
 
-		local gateAng = AngleBetweenDirs(refDir, dir)
+		local gateAng = Lib.AngleBetween(refDir, dir)
 		if gateAng > effSeekCone then continue end
 
 		if util.TraceLine({ start = missilePos, endpos = cluster.pos, mask = MASK_SOLID_BRUSHONLY }).Hit then continue end
 
-		local score = scaled * (1 + 3 * (1 - math.Clamp(gateAng / math.max(effSeekCone, 0.001), 0, 1)))
+		local score = scaled * Lib.GateAlignment(gateAng, effSeekCone)
 		if score > bestScore then
-			bestEnt, bestScore = cluster.ent, score
+			bestEnt, bestScore = cluster.ents[1], score
 		end
 	end
 
@@ -105,7 +60,7 @@ local function CheckChaffSeduction(self, missile)
 	self.LastSeek = CurTime()
 
 	local missilePos = missile:GetPos()
-	local refDir, effSeekCone = ComputeSeekGate(self, missile, missilePos)
+	local refDir, effSeekCone = ACE.GuidanceLib.ComputeSeekGate(self, missile, missilePos)
 	local chaff, score = FindBestChaff(self, missile, missilePos, refDir, effSeekCone)
 
 	-- The reference direction points at the locked target, so it scores the full alignment bonus
@@ -116,12 +71,7 @@ local function CheckChaffSeduction(self, missile)
 end
 
 function Guidance:Init()
-	self.LastSeek = CurTime() - self.SeekDelay - 0.000001
-	self.LastSeekTime = nil
-	self.PendingTarget = nil
-	self.LockProgress = 0
-	self.LastTrackTime = nil
-	self.LastTargetPos = nil
+	ACE.GuidanceLib.StartSeeker(self)
 	self.IsPitbull = false
 end
 
@@ -225,22 +175,12 @@ function Guidance:GetGuidance(missile)
 	local dot	= mfo:Dot(mdir)
 
 	if dot < self.ViewConeCos then
-		self.Target = nil
-		self.PendingTarget = nil
-		self.LockProgress = 0
-		self.LastTargetPos = nil
-		self.LastTrackTime = nil
+		ACE.GuidanceLib.DropLock(self)
 		return {}
 	end
 
-	if self.LastTargetPos and self.LastTrackTime and now > self.LastTrackTime then
-		missile.TargetVelocity = (targetPos - self.LastTargetPos) / (now - self.LastTrackTime)
-	end
-	self.LastTargetPos = targetPos
-	self.LastTrackTime = now
-	missile.LastTargetPos = targetPos
+	ACE.GuidanceLib.TrackTarget(self, missile, targetPos)
 
-	self.TargetPos = targetPos
 	return {TargetPos = targetPos, ViewCone = self.ViewCone}
 
 end
@@ -249,42 +189,13 @@ function Guidance:CheckTarget(missile)
 
 	if IsValid(self.Target) then
 		CheckChaffSeduction(self, missile)
-	else
-		local curTime = CurTime()
-		local prevSeekTime = self.LastSeekTime
-		local cand = self:AcquireLock(missile)
-
-		if cand == false then return end
-
-		local dt = prevSeekTime and math.max(curTime - prevSeekTime, 0) or self.SeekDelay
-		self.LastSeekTime = curTime
-
-		if IsValid(cand) then
-			if self.PendingTarget ~= cand then
-				self.PendingTarget = cand
-				self.LockProgress = 0
-				dt = 0 -- nothing has been tracked yet
-			end
-
-			dt = math.min(dt, self.SeekDelay) -- time spent not looking does not count
-
-			if self.LockTime <= 0 then
-				self.LockProgress = 1
-				self.Target = cand
-			else
-				local step = dt / self.LockTime
-				self.LockProgress = math.min(self.LockProgress + step, 1)
-				if self.LockProgress >= 1 then
-					self.Target = cand
-				end
-			end
-		else
-			self.LockProgress = math.max((self.LockProgress or 0) - (2 * dt / math.max(self.LockTime, 0.001)), 0)
-			if self.LockProgress <= 0 then
-				self.PendingTarget = nil
-			end
-		end
+		return
 	end
+
+	local cand = self:AcquireLock(missile)
+	if cand == false then return end
+
+	ACE.GuidanceLib.AdvanceLock(self, cand, ACE.GuidanceLib.SeekElapsed(self))
 
 end
 
@@ -305,14 +216,7 @@ function Guidance:GetWhitelistedEntsInCone(missile)
 				local dist = (entpos - missilePos):Length()
 				if dist < self.MinimumDistance then continue end
 
-				local LOStr = util.TraceLine({
-					start = missilePos,
-					endpos = entpos,
-					collisiongroup = COLLISION_GROUP_WORLD,
-					filter = function(ent) if ent:GetClass() ~= "worldspawn" then return false end end
-				})
-
-				if not LOStr.Hit then
+				if ACE.GuidanceLib.HasWorldLOS(missilePos, entpos) then
 					table.insert(foundAnim, scanEnt)
 				end
 			end
@@ -341,17 +245,7 @@ function Guidance:GetWhitelistedEntsInCone(missile)
 		-- skip any ent outside of minimun distance
 		if dist < self.MinimumDistance then continue end
 
-			local LOSdata = {}
-			LOSdata.start			= missilePos
-			LOSdata.endpos			= entpos
-			LOSdata.collisiongroup	= COLLISION_GROUP_WORLD
-			LOSdata.filter			= function( ent ) if ( ent:GetClass() ~= "worldspawn" ) then return false end end --Hits anything world related.
-			LOSdata.mins			= Vector(0,0,0)
-			LOSdata.maxs			= Vector(0,0,0)
-			local LOStr = util.TraceHull( LOSdata )
-
-			--Trace did not hit world
-			if not LOStr.Hit then
+			if ACE.GuidanceLib.HasWorldLOS(missilePos, entpos) then
 
 				local ConeInducedGCTRSize = dist / 100 --2 meter wide tracehull for every 100m distance
 				local GCtr = util.TraceHull( {
@@ -403,7 +297,7 @@ function Guidance:AcquireLock(missile)
 	-- Part 2: get a good seek target inside the ViewCone and Track Gate
 	local missilePos = missile:GetPos()
 	local forward = missile:GetForward()
-	local refDir, effSeekCone = ComputeSeekGate(self, missile, missilePos)
+	local refDir, effSeekCone = ACE.GuidanceLib.ComputeSeekGate(self, missile, missilePos)
 
 	local bestent, bestScore = FindBestChaff(self, missile, missilePos, refDir, effSeekCone)
 
@@ -411,13 +305,13 @@ function Guidance:AcquireLock(missile)
 		local entpos = classifyent:WorldSpaceCenter()
 		local candDir = (entpos - missilePos):GetNormalized()
 
-		if AngleBetweenDirs(forward, candDir) > self.ViewCone then continue end
+		if ACE.GuidanceLib.AngleBetween(forward, candDir) > self.ViewCone then continue end
 
-		local gateAng = AngleBetweenDirs(refDir, candDir)
+		local gateAng = ACE.GuidanceLib.AngleBetween(refDir, candDir)
 		if gateAng <= effSeekCone then
 			debugoverlay.Sphere(entpos, 100, 5, Color(255, 100, 0, 255))
 
-			local score = 1 + 3 * (1 - math.Clamp(gateAng / math.max(effSeekCone, 0.001), 0, 1))
+			local score = ACE.GuidanceLib.GateAlignment(gateAng, effSeekCone)
 			if score > bestScore then
 				bestScore = score
 				bestent = classifyent

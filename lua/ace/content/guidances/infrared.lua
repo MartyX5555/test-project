@@ -14,42 +14,8 @@ Guidance.MaximumDistance = 20000 -- -- Maximum distance for a target to be consi
 Guidance.SeekSensitivity = 1 --Sensitivity of the IR Seeker, higher sensitivity is for aircraft
 Guidance.HeatAboveAmbient = 5 --Defines how many degrees are required above the ambient one to consider a target
 
-local function AngleBetweenDirs(a, b)
-	return math.deg(math.acos(math.Clamp(a:Dot(b), -1, 1)))
-end
-
-local function ComputeSeekGate(self, missile, missilePos)
-	local forward = missile:GetForward()
-
-	if IsValid(self.Target) then
-		return (self.Target:WorldSpaceCenter() - missilePos):GetNormalized(), self.SeekCone * self.SeekReduction
-	elseif missile.IOGTargetPos then
-		return (missile.IOGTargetPos - missilePos):GetNormalized(), self.SeekCone * self.SeekReduction
-	elseif missile.SlavePos then
-		local desiredDir = (missile.SlavePos - missilePos):GetNormalized()
-		local ang = AngleBetweenDirs(forward, desiredDir)
-		if ang > self.ViewCone then
-			local axis = forward:Cross(desiredDir)
-			if axis:LengthSqr() > 0.0001 then
-				local dirAng = forward:Angle()
-				dirAng:RotateAroundAxis(axis:GetNormalized(), self.ViewCone)
-				return dirAng:Forward(), self.SeekCone
-			end
-			return forward, self.SeekCone
-		end
-		return desiredDir, self.SeekCone
-	end
-
-	return forward, self.SeekCone
-end
-
 function Guidance:Init()
-	self.LastSeek = CurTime() - self.SeekDelay - 0.000001
-	self.LastSeekTime = nil
-	self.PendingTarget = nil
-	self.LockProgress = 0
-	self.LastTrackTime = nil
-	self.LastTargetPos = nil
+	ACE.GuidanceLib.StartSeeker(self)
 end
 
 function Guidance:Configure(missile)
@@ -82,15 +48,9 @@ function Guidance:GetGuidance(missile)
 	local dot	= mfo:Dot(mdir)
 
 	if dot < self.ViewConeCos then
-		self.Target = nil
-		self.PendingTarget = nil
-		self.LockProgress = 0
-		self.LastTargetPos = nil
-		self.LastTrackTime = nil
+		ACE.GuidanceLib.DropLock(self)
 		return {}
 	end
-
-	local now = CurTime()
 
 	-- The jump between two targets, such as from a plane to a flare, is not a velocity
 	if self.TrackedEnt ~= self.Target then
@@ -98,60 +58,26 @@ function Guidance:GetGuidance(missile)
 		self.LastTrackTime = nil
 	end
 
-	if self.LastTargetPos and self.LastTrackTime and now > self.LastTrackTime then
-		missile.TargetVelocity = (targetPos - self.LastTargetPos) / (now - self.LastTrackTime)
-	end
-	self.LastTargetPos = targetPos
-	self.LastTrackTime = now
-	missile.LastTargetPos = targetPos
+	ACE.GuidanceLib.TrackTarget(self, missile, targetPos)
 
-	self.TargetPos = targetPos
 	return {TargetPos = targetPos, ViewCone = self.ViewCone * 1.3}
 
 end
 
 function Guidance:CheckTarget(missile)
 
-	local curTime = CurTime()
-	local prevSeekTime = self.LastSeekTime
-	local cand, _ = self:AcquireLock(missile)
-
+	local cand = self:AcquireLock(missile)
 	if cand == false then return end
 
-	local dt = prevSeekTime and math.max(curTime - prevSeekTime, 0) or self.SeekDelay
-	self.LastSeekTime = curTime
+	local dt = ACE.GuidanceLib.SeekElapsed(self)
 
+	-- With a lock, the best thing seen takes it over at once
 	if IsValid(self.Target) then
-		if IsValid(cand) then
-			self.Target = cand
-		end
-	else
-		if IsValid(cand) then
-			if self.PendingTarget ~= cand then
-				self.PendingTarget = cand
-				self.LockProgress = 0
-				dt = 0 -- nothing has been tracked yet
-			end
-
-			dt = math.min(dt, self.SeekDelay) -- time spent not looking does not count
-
-			if self.LockTime <= 0 then
-				self.LockProgress = 1
-				self.Target = cand
-			else
-				local step = dt / self.LockTime
-				self.LockProgress = math.min(self.LockProgress + step, 1)
-				if self.LockProgress >= 1 then
-					self.Target = cand
-				end
-			end
-		else
-			self.LockProgress = math.max((self.LockProgress or 0) - (2 * dt / math.max(self.LockTime, 0.001)), 0)
-			if self.LockProgress <= 0 then
-				self.PendingTarget = nil
-			end
-		end
+		if IsValid(cand) then self.Target = cand end
+		return
 	end
+
+	ACE.GuidanceLib.AdvanceLock(self, cand, dt)
 end
 
 function Guidance:GetWhitelistedEntsInCone(missile)
@@ -161,12 +87,6 @@ function Guidance:GetWhitelistedEntsInCone(missile)
 
 	local missilePos       = missile:GetPos()
 	local WhitelistEnts    = {}
-	local LOSdata          = {}
-	local LOStr            = {}
-
-	local entpos           = vector_origin
-	local difpos           = vector_origin
-	local dist             = 0
 
 	for scanEnt, _ in pairs(ScanArray) do
 
@@ -174,9 +94,8 @@ function Guidance:GetWhitelistedEntsInCone(missile)
 		if not IsValid(scanEnt) then continue end
 		if not scanEnt.Heat and ACE.HasParent(scanEnt) then continue end
 
-		entpos  = scanEnt:GetPos()
-		difpos  = entpos - missilePos
-		dist	= difpos:Length()
+		local entpos = scanEnt:GetPos()
+		local dist = (entpos - missilePos):Length()
 
 		-- skip any ent outside of minimun distance
 		if dist < self.MinimumDistance then continue end
@@ -184,20 +103,9 @@ function Guidance:GetWhitelistedEntsInCone(missile)
 		-- skip any ent far than maximum distance
 		if dist > self.MaximumDistance then continue end
 
-		LOSdata.start		= missilePos
-		LOSdata.endpos		= entpos
-		LOSdata.collisiongroup  = COLLISION_GROUP_WORLD
-		LOSdata.filter		= function( ent ) if ( ent:GetClass() ~= "worldspawn" ) then return false end end
-		LOSdata.mins			= Vector(0,0,0)
-		LOSdata.maxs			= Vector(0,0,0)
-
-		LOStr = util.TraceHull( LOSdata )
-
-		--Trace did not hit world
-		if not LOStr.Hit then
+		if ACE.GuidanceLib.HasWorldLOS(missilePos, entpos) then
 			table.insert(WhitelistEnts, scanEnt)
 		end
-
 
 	end
 
@@ -231,8 +139,8 @@ function Guidance:AcquireLock(missile)
 
 	local missilePos = missile:GetPos()
 	local forward = missile:GetForward()
-	local refDir, effSeekCone = ComputeSeekGate(self, missile, missilePos)
-	local effSeekConeSafe = math.max(effSeekCone, 0.001)
+	local Lib = ACE.GuidanceLib
+	local refDir, effSeekCone = Lib.ComputeSeekGate(self, missile, missilePos)
 	local heatThreshold = ACE.AmbientTemp + self.HeatAboveAmbient
 
 	local bestScore = -math.huge
@@ -260,12 +168,12 @@ function Guidance:AcquireLock(missile)
 		if heat <= heatThreshold then continue end
 
 		local candDir = difpos:GetNormalized()
-		if AngleBetweenDirs(forward, candDir) > self.ViewCone then continue end
+		if Lib.AngleBetween(forward, candDir) > self.ViewCone then continue end
 
-		local gateAng = AngleBetweenDirs(refDir, candDir)
+		local gateAng = Lib.AngleBetween(refDir, candDir)
 		if gateAng > effSeekCone then continue end
 
-		local alignMul = 1 + 3 * (1 - math.Clamp(gateAng / effSeekConeSafe, 0, 1))
+		local alignMul = Lib.GateAlignment(gateAng, effSeekCone)
 		local score = heat * alignMul
 		if score > bestScore then
 			bestScore = score
@@ -275,39 +183,13 @@ function Guidance:AcquireLock(missile)
 
 	-- Evaluate flare thermal clusters (skipped entirely if IRCCM >= 1)
 	if self.IRCCM < 1 and next(flares) then
-		local clusters = {}
-		local clusterRadiusSqr = ACE.FlareClusterRadius * ACE.FlareClusterRadius
-
-		for _, flare in ipairs(flares) do
-			local flareHeat = self.SeekSensitivity * (flare.Heat or 0)
-			if flareHeat <= 0 then continue end
-
-			local flarePos = flare:WorldSpaceCenter()
-			local matched = nil
-
-			for _, cluster in ipairs(clusters) do
-				if cluster.pos:DistToSqr(flarePos) <= clusterRadiusSqr then
-					matched = cluster
-					break
-				end
-			end
-
-			if matched then
-				local newHeat = matched.heat + flareHeat
-				matched.pos = (matched.pos * matched.heat + flarePos * flareHeat) / newHeat
-				matched.heat = newHeat
-				table.insert(matched.ents, flare)
-			else
-				table.insert(clusters, {
-					pos = flarePos,
-					heat = flareHeat,
-					ents = { flare }
-				})
-			end
-		end
+		-- A cloud weighs the heat the seeker reads from it
+		local clusters = Lib.Cluster(flares, ACE.FlareClusterRadius, function(flare)
+			return self.SeekSensitivity * (flare.Heat or 0)
+		end)
 
 		for _, cluster in ipairs(clusters) do
-			local scaledHeat = cluster.heat * (1 - self.IRCCM)
+			local scaledHeat = cluster.weight * (1 - self.IRCCM)
 			if scaledHeat <= heatThreshold then continue end
 
 			local bestDistSqr = math.huge
@@ -323,12 +205,12 @@ function Guidance:AcquireLock(missile)
 			if not IsValid(repEnt) then continue end
 
 			local candDir = (cluster.pos - missilePos):GetNormalized()
-			if AngleBetweenDirs(forward, candDir) > self.ViewCone then continue end
+			if Lib.AngleBetween(forward, candDir) > self.ViewCone then continue end
 
-			local gateAng = AngleBetweenDirs(refDir, candDir)
+			local gateAng = Lib.AngleBetween(refDir, candDir)
 			if gateAng > effSeekCone then continue end
 
-			local alignMul = 1 + 3 * (1 - math.Clamp(gateAng / effSeekConeSafe, 0, 1))
+			local alignMul = Lib.GateAlignment(gateAng, effSeekCone)
 			local score = scaledHeat * alignMul
 			if score > bestScore then
 				bestScore = score
