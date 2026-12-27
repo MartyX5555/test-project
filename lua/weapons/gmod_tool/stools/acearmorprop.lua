@@ -314,10 +314,10 @@ function TOOL:Reload( trace )
 	local con = ACE.GetContraption(ent)
 	if not con then return end
 
-	local total = con.totalMass
-	local phystotal	= con.physicalMass
-	local parenttotal = con.parentedMass
-	local physratio	= con.ace_massratio * 100
+	local total = ACE.GetContraptionTotalMass(con)
+	local phystotal	= ACE.GetContraptionPhysicalMass(con)
+	local parenttotal = ACE.GetContraptionParentMass(con)
+	local physratio	= ACE.GetContraptionMassRatio(con) * 100
 
 	local power		= data.Power
 	local fuel		= data.Fuel

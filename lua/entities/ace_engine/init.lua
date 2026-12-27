@@ -445,9 +445,9 @@ function ENT:CalcMassRatio()
 	local con = ACE.GetContraption(self)
 	local phys = self:GetPhysicsObject()
 	if con then
-		Mass = con.totalMass
-		PhysMass = con.physicalMass
-		self.MassRatio = con.ace_massratio
+		Mass = ACE.GetContraptionTotalMass(con)
+		PhysMass = ACE.GetContraptionPhysicalMass(con)
+		self.MassRatio = ACE.GetContraptionMassRatio(con)
 	elseif IsValid(phys) then
 		local EngineMass = phys:GetMass()
 		Mass = EngineMass
