@@ -61,7 +61,7 @@ ACE.RegisterWeapon("AGM-114 ASM", {						--id
 				},
 
 	seekcone   = 10,
-	viewcone   = 40,								-- getting outside this cone will break the lock.  Divided by 2.
+	viewcone   = 30,								-- getting outside this cone will break the lock.  Divided by 2.
 	agility    = 0.07,								-- multiplier for missile turn-rate.
 	ghosttime  = 0.2,									-- Time where this missile will be unable to hit surfaces, in seconds
 
@@ -218,8 +218,10 @@ ACE.RegisterWeapon("AGM-65 ASM", {						-- id
 					["1xRK"] = true
 				},
 
-	seekcone   = 10,								-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
-	viewcone   = 60,								-- getting outside this cone will break the lock.  Divided by 2.
+	seekcone   = 3.75,								-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
+	viewcone   = 50,								-- getting outside this cone will break the lock.  Divided by 2.
+	irccm      = 0,		-- Flare resistance, 0 = none, 1 = immune
+	locktime   = 1,		-- Seconds needed to acquire a full lock
 
 	agility    = 0.15,								-- multiplier for missile turn-rate.
 	ghosttime  = 0.2,									-- Time where this missile will be unable to hit surfaces, in seconds

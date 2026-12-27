@@ -30,7 +30,7 @@ function ENT:Initialize()
 	self:GetPhysicsObject():SetMass(165)
 
 	self.Inputs = self:SetWireInputs({ "Active" } )
-	self.Outputs = self:SetWireOutputs({"Detected", "Radar ID [ARRAY]", "Angle [ARRAY]"} )
+	self.Outputs = self:SetWireOutputs({"Detected", "Radar ID [ARRAY]", "Angle [ARRAY]", "LaunchWarning", "LaunchAngle [ARRAY]"} )
 
 	self:SetActive(false)
 
@@ -79,6 +79,8 @@ function ENT:SetActive(active)
 		self:TriggerWireOutput("Detected", 0 )
 		self:TriggerWireOutput("Angle", {} )
 		self:TriggerWireOutput("Radar ID", {} )
+		self:TriggerWireOutput("LaunchWarning", 0 )
+		self:TriggerWireOutput("LaunchAngle", {} )
 	end
 
 end
@@ -103,16 +105,17 @@ function ENT:Think()
 
 		local thisPos = self:GetPos()
 		local detected = 0
+		local launchWarning = 0
 		local radIDs = {}
 		local detAngs = {}
+		local launchAngs = {}
 		local randinac = Angle(1 + math.Rand(-0.15,0.15),1 + math.Rand(-0.05,0.05),0)
 
-		for _, scanEnt in pairs(ScanArray) do
-
-			local entpos = scanEnt:GetPos()
-			local difpos = (thisPos - entpos)
+		for scanEnt, _ in pairs(ScanArray) do
 
 			if IsValid(scanEnt) then
+				local entpos = scanEnt:GetPos()
+				local difpos = (thisPos - entpos)
 				local radActive = scanEnt.Active
 
 				if radActive then
@@ -137,8 +140,51 @@ function ENT:Think()
 
 							detected = 1
 
+							local noisyAng = Angle(nonlocang.p * randinac.p, nonlocang.y * randinac.y, nonlocang.r * randinac.r)
 							table.insert(radIDs,ACE.radarIDs[scanEnt])
-							table.insert(detAngs, Angle(nonlocang.p * randinac.p, nonlocang.y * randinac.y, nonlocang.r * randinac.r) ) --3
+							table.insert(detAngs, noisyAng ) --3
+
+							if scanEnt:GetClass() == "ace_trackingradar" and (curTime - (scanEnt.LastSARHGuideTime or 0)) <= ACE.SARHMaxDetectionAge then
+								launchWarning = 1
+								table.insert(launchAngs, noisyAng)
+							end
+						end
+					end
+				end
+			end
+		end
+
+		if ACE.ActiveRadarMissiles then
+			for missile, _ in pairs(ACE.ActiveRadarMissiles) do
+				if not IsValid(missile) then continue end
+
+				local entpos = missile:GetPos()
+				local difpos = (thisPos - entpos)
+				local nonlocang = (-difpos):Angle()
+				local ang2 = self:WorldToLocalAngles(nonlocang)
+				local absang2 = Angle(math.abs(ang2.p), math.abs(ang2.y), 0)
+
+				if absang2.p < self.Cone and absang2.y < self.Cone then
+					local missileCone = (missile.Guidance and missile.Guidance.ViewCone) or 70
+					local missileDir = missile:GetForward()
+					local toRwr = difpos:GetNormalized()
+					local missileAng = math.deg(math.acos(math.Clamp(missileDir:Dot(toRwr), -1, 1)))
+
+					if missileAng <= missileCone then
+						local LOStr = util.TraceLine({
+							start = thisPos,
+							endpos = entpos,
+							collisiongroup = COLLISION_GROUP_WORLD,
+							filter = function(ent) if ent:GetClass() ~= "worldspawn" then return false end end
+						})
+
+						if not LOStr.Hit then
+							detected = 1
+							launchWarning = 1
+
+							local noisyAng = Angle(nonlocang.p * randinac.p, nonlocang.y * randinac.y, nonlocang.r * randinac.r)
+							table.insert(detAngs, noisyAng)
+							table.insert(launchAngs, noisyAng)
 						end
 					end
 				end
@@ -148,6 +194,8 @@ function ENT:Think()
 		self:TriggerWireOutput("Detected", detected )
 		self:TriggerWireOutput("Radar ID", radIDs )
 		self:TriggerWireOutput("Angle", detAngs )
+		self:TriggerWireOutput("LaunchWarning", launchWarning )
+		self:TriggerWireOutput("LaunchAngle", launchAngs )
 
 	end
 end

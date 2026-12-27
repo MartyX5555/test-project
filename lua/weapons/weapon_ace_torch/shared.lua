@@ -137,14 +137,20 @@ do
 
 				if not ACE.CanTool( ent, self:GetOwner(), "torch" ) then return false end
 
-				if ACE.Check( ent ) and ent.ACE.Health < ent.ACE.MaxHealth then
+				if ACE.Check( ent ) and (ent.ACE.Health < ent.ACE.MaxHealth or ent.IsRackDamaged) then
 
-					ent.ACE.Health = math.min(ent.ACE.Health + (600 / ent.ACE.MaxArmour), ent.ACE.MaxHealth)
-					ent.ACE.Armour = math.min(ent.ACE.MaxArmour * (ent.ACE.Health / ent.ACE.MaxHealth), ent.ACE.MaxArmour)
+					if ent.ACE.Health < ent.ACE.MaxHealth then
+						ent.ACE.Health = math.min(ent.ACE.Health + (600 / ent.ACE.MaxArmour), ent.ACE.MaxHealth)
+						ent.ACE.Armour = math.min(ent.ACE.MaxArmour * (ent.ACE.Health / ent.ACE.MaxHealth), ent.ACE.MaxArmour)
+						ACE.UpdateVisualHealth(ent)
+					end
+
+					if ent.ACE_OnRepair then
+						ent:ACE_OnRepair()
+					end
+
 					ent:EmitSound( "ambient/energy/NewSpark0" .. tostring( math.random( 3, 5 ) ) .. ".wav", 75, 100, 1, CHAN_WEAPON )
 					ACE.TeslaSpark(tr.HitPos , 1 )
-
-					ACE.UpdateVisualHealth(ent)
 
 					self:SetNWFloat( "HP", ent.ACE.Health )
 					self:SetNWFloat( "Armour", ent.ACE.Armour )

@@ -14,7 +14,8 @@ ACE.HEFilter = {
 	sent_tanktracks_legacy   = true,
 	sent_tanktracks_auto     = true,
 	sent_prop2mesh 			 = true,
-	ace_flares               = true
+	ace_flare                = true,
+	ace_chaff                = true
 }
 
 --I don't want HE processing every ent that it has in range

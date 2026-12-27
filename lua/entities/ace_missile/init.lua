@@ -64,6 +64,11 @@ function ENT:Initialize()
 	self.TrackDelay = 0
 	self.CanTrack = false		-- Used when the missile has waited the required time to guide
 	self.Timer = false
+	self.LastTargetPos = nil
+	self.TargetVelocity = vector_origin
+	self.IOGEndTime = 0
+	self.IOGTargetPos = nil
+	self.LinkedRadar = NULL
 
 	self.InRack = false
 	self.InRackTime = 0
@@ -199,8 +204,12 @@ local function UpdateGuidance(Missile, Pos, Dir, Speed, DeltaTime)
 	local TargetPos = Missile.CanTrack and Guidance.TargetPos or nil
 	local Tdelay = Missile.ForceTdelay >= Missile.TrackDelay and Missile.ForceTdelay or Missile.TrackDelay
 
-	-- Track delay calculation
+	-- Track delay and inertial guidance (IOG) handling
 	if Guidance.TargetPos then
+		Missile.LastTargetPos = Guidance.TargetPos
+		Missile.IOGEndTime = CurTime() + (Missile.IOGDuration or ACE.MissileIOGDuration)
+		Missile.IOGTargetPos = nil
+
 		if Tdelay > Missile.TrackDelay then
 			if not Missile.Timer then
 				Missile.Timer = true
@@ -212,6 +221,15 @@ local function UpdateGuidance(Missile, Pos, Dir, Speed, DeltaTime)
 			end
 		else
 			Missile.CanTrack = true
+		end
+	elseif Missile.CanTrack and Missile.LastTargetPos then
+		if CurTime() <= (Missile.IOGEndTime or 0) then
+			Missile.LastTargetPos = Missile.LastTargetPos + (Missile.TargetVelocity or vector_origin) * DeltaTime
+			Missile.IOGTargetPos = Missile.LastTargetPos
+			TargetPos = Missile.LastTargetPos
+		else
+			Missile.LastTargetPos = nil
+			Missile.IOGTargetPos = nil
 		end
 	end
 
@@ -587,6 +605,9 @@ function ENT:Dismount()
 	self:StopParticles()
 	self:SetNWFloat("LightSize", 0)
 	ACE.Missiles[self] = nil
+	if ACE.ActiveRadarMissiles then
+		ACE.ActiveRadarMissiles[self] = nil
+	end
 
 	self:Remove()
 end
@@ -734,6 +755,9 @@ function ENT:Detonate()
 	self:StopParticles()
 	self.Motor = 0
 	self:SetNWFloat("LightSize", 0)
+	if ACE.ActiveRadarMissiles then
+		ACE.ActiveRadarMissiles[self] = nil
+	end
 
 	-- Missile is below min arming time, so it becomes physical and useless
 	if self.Fuse and (CurTime() - self.Fuse.TimeStarted < self.MinArmingDelay or not self.Fuse:IsArmed()) then
@@ -917,7 +941,7 @@ do
 
 			local Launcher = self.Launcher
 			-- break the port if the missile is still attached.
-			if not self.Launched and IsValid(Launcher) and Launcher.SetPortDamaged then
+			if not self.Launched and IsValid(Launcher) and not Launcher.RackDestroying and Launcher.SetPortDamaged then
 				Launcher:SetPortDamaged(self.PortId, true)
 			end
 		end
@@ -943,5 +967,8 @@ end
 function ENT:OnRemove()
 	BaseClass.OnRemove(self)
 	ACE.Missiles[self] = nil
+	if ACE.ActiveRadarMissiles then
+		ACE.ActiveRadarMissiles[self] = nil
+	end
 	self:StopParticles()
 end

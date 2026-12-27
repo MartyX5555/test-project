@@ -59,8 +59,11 @@ ACE.RegisterWeapon("AIM-9 AAM", {								-- id
 				["1xRK_small"] = true
 			},
 
-	seekcone           = 10,								-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 25
+	seekcone           = 17.5,								-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 25
 	viewcone           = 50,								-- getting outside this cone will break the lock.  Divided by 2.		--was 30
+	seekreduction      = 0.3,		-- Fraction of the seek cone used to track once locked
+	irccm              = 0.5,		-- Flare resistance, 0 = none, 1 = immune
+	locktime           = 0.8,		-- Seconds needed to acquire a full lock
 
 	agility            = 3,									-- multiplier for missile turn-rate.	--was 5
 	armdelay           = 0.00,								-- minimum fuse arming delay		--was 0.4
@@ -111,8 +114,12 @@ ACE.RegisterWeapon("AIM-120 AAM", {							-- id
 						["2xRK"] = true
 					},
 
-	seekcone           = 10,								-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 20
-	viewcone           = 50,								-- getting outside this cone will break the lock.  Divided by 2.	--was 25
+	seekcone           = 15,								-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 20
+	viewcone           = 110,								-- getting outside this cone will break the lock.  Divided by 2.	--was 25
+	irccm              = 0.7,		-- Flare resistance, 0 = none, 1 = immune
+	seekreduction      = 0.3,		-- Fraction of the seek cone used to track once locked
+	locktime           = 0.8,		-- Seconds needed to acquire a full lock
+	pitbullrange       = 12000,		-- Distance in units where the missile switches from datalink to its own radar
 
 	agility            = 3,									-- multiplier for missile turn-rate. -- was 2
 	armdelay           = 0.00,								-- minimum fuse arming delay --was 0.3
@@ -161,8 +168,12 @@ ACE.RegisterWeapon("AIM-54 AAM", {							-- id
 
 	racks              = {["1xRK"] = true},					-- a whitelist for racks that this missile can load into.  can also be a 'function(bulletData, rackEntity) return boolean end'
 
-	seekcone           = 10,									-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)  --was 4
-	viewcone           = 50,								-- getting outside this cone will break the lock.  Divided by 2.
+	seekcone           = 15,									-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)  --was 4
+	viewcone           = 110,								-- getting outside this cone will break the lock.  Divided by 2.
+	irccm              = 0.5,		-- Flare resistance, 0 = none, 1 = immune
+	seekreduction      = 0.5,		-- Fraction of the seek cone used to track once locked
+	locktime           = 1.2,		-- Seconds needed to acquire a full lock
+	pitbullrange       = 18000,		-- Distance in units where the missile switches from datalink to its own radar
 
 	agility            = 3,									-- multiplier for missile turn-rate.  --was 0.7
 	armdelay           = 0.00,								-- minimum fuse arming delay --was 0.3

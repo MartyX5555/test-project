@@ -63,11 +63,12 @@ do
 	local Inputs = {
 		"Fire",
 		"Reload (Arms this rack. Its mandatory to set this since racks don't reload automatically.)",
-		"Target Pos (Defines the Target position for the ordnance in this rack. This only works for Wire and laser guidances.) [VECTOR]",
+		"Target Pos (Defines the Target position for wire/laser guidance and rail seeker slaving.) [VECTOR]",
 		"Fire Delay (Defines a sequence delay in seconds at which missiles will be fired, clamped to the rack minimum.)",
 		"Track Delay (Sets a specific delay to guidance control over the default one in seconds.\n Note that you cannot override lower values than default.)",
 		"Fire Mode (Defines how missiles will be fired: 0 = auto, 1 = semi-auto.)",
-		"Rail Launch (Enables in-rack rail launch guidance when supported by the rack.)"
+		"Rail Launch (Enables in-rack rail launch guidance when supported by the rack.)",
+		"Activate Guidance (Activates the seeker head of the next ready missile while still on the rail.)"
 	}
 
 	local Outputs = {
@@ -75,7 +76,12 @@ do
 		"Shots Left (Returns how many missiles are currently loaded on the rack.)",
 		"AmmoCount (Returns total available rounds in linked active crates.)",
 		"Entity (The rack itself) [ENTITY]",
-		"Position [VECTOR]"
+		"Position [VECTOR]",
+		"AcquiredTarget (Returns 1 if the active rail seeker has acquired a target.)",
+		"LockProgress (Normalized 0-1 lock acquisition progress of the active rail seeker.)",
+		"TargetDirection (Unit direction vector from the rail missile toward its acquired target.) [VECTOR]",
+		"Current Missile (The next ready missile entity on the rack.) [ENTITY]",
+		"Missile Info (Summary of the next ready missile's class, round type, and guidance.) [STRING]"
 	}
 
 	function ENT:Initialize()
@@ -95,6 +101,7 @@ do
 		self.LoadedAmmo				= 0
 		self.AvailableAmmo			= 0
 		self.AmmoLink				= {}
+		self.LinkedRadar			= NULL
 
 		self.TimeDelay				= CurTime()
 		self.NextFire				= CurTime()
@@ -106,6 +113,13 @@ do
 
 		self.TargetPos				= vector_origin
 		self.TrackDelay				= 0
+		self.ActivateGuidance		= false
+		self.NextRailSeek			= 0
+		self.SeekerReadyTime		= 0
+		self.RailGuidanceMissile	= NULL
+		self.CurrentMissile			= NULL
+		self.SpecialDamage			= true
+		self.RackDestroying			= false
 
 		self.MinFireDelay			= 0.05
 		self.DefaultFireDelay		= 0.5
@@ -131,6 +145,11 @@ do
 		self:TriggerWireOutput("Shots Left", 0)
 		self:TriggerWireOutput("AmmoCount", 0)
 		self:TriggerWireOutput("Position", vector_origin)
+		self:TriggerWireOutput("AcquiredTarget", 0)
+		self:TriggerWireOutput("LockProgress", 0)
+		self:TriggerWireOutput("TargetDirection", vector_origin)
+		self:TriggerWireOutput("Current Missile", NULL)
+		self:TriggerWireOutput("Missile Info", "")
 	end
 end
 
@@ -141,6 +160,36 @@ end
 
 local function SetNextFire(Rack, delay)
 	Rack.NextFire = CurTime() + delay
+end
+
+local function ResetMissileGuidance(missile)
+	if not IsValid(missile) then return end
+
+	missile.SlavePos = nil
+
+	local guidance = missile.Guidance
+	if guidance then
+		guidance.Target = nil
+		guidance.PendingTarget = nil
+		guidance.LockProgress = 0
+	end
+end
+
+local function ResetRailSeekerOutputs(Rack)
+	Rack:TriggerWireOutput("AcquiredTarget", 0)
+	Rack:TriggerWireOutput("LockProgress", 0)
+	Rack:TriggerWireOutput("TargetDirection", vector_origin)
+end
+
+local function BuildMissileInfo(missile)
+	if not IsValid(missile) then return "" end
+
+	local bdata = missile.BulletData or {}
+	local id = bdata.Id or ""
+	local roundType = bdata.RoundType or bdata.Type or ""
+	local guidanceName = (missile.Guidance and missile.Guidance.Name) or ""
+
+	return id .. " | " .. roundType .. " | " .. guidanceName
 end
 
 local function DistSqrBetween(enta, entb)
@@ -302,6 +351,59 @@ function ENT:SetPortDamaged(portId, damaged)
 	self.IsRackDamaged = IsRackDamaged
 end
 
+function ENT:ACE_OnDamage(Entity, Energy, FrArea, Angle, Inflictor)
+	local HitRes = ACE.PropDamage(Entity, Energy, FrArea, Angle, Inflictor)
+
+	if HitRes.Kill and not self.RackDestroying then
+		self.RackDestroying = true
+
+		local detonated = {}
+		for _, portdata in ipairs(self.MissilePorts) do
+			local msl = portdata.Missile
+			if IsValid(msl) and not detonated[msl] and not msl.MissileDetonated and msl.Detonate then
+				detonated[msl] = true
+				msl:Detonate()
+			end
+
+			local occ = portdata.OccupiedBy
+			if IsValid(occ) and not detonated[occ] and not occ.MissileDetonated and occ.Detonate then
+				detonated[occ] = true
+				occ:Detonate()
+			end
+		end
+	end
+
+	return HitRes
+end
+
+function ENT:ACE_OnRepair()
+	for i in ipairs(self.MissilePorts) do
+		self:SetPortDamaged(i, false)
+	end
+	self:UpdateWireOverlay()
+end
+
+function ENT:OnRemove()
+	if not self.RackDestroying then
+		local dismounted = {}
+		for _, portdata in ipairs(self.MissilePorts) do
+			local msl = portdata.Missile
+			if IsValid(msl) and not dismounted[msl] and msl.Dismount then
+				dismounted[msl] = true
+				msl:Dismount()
+			end
+
+			local occ = portdata.OccupiedBy
+			if IsValid(occ) and not dismounted[occ] and occ.Dismount then
+				dismounted[occ] = true
+				occ:Dismount()
+			end
+		end
+	end
+
+	BaseClass.OnRemove(self)
+end
+
 function ENT:ClearPortOccupant(portId, missile)
 	local portdata = self.MissilePorts[portId]
 	if not portdata then return end
@@ -433,8 +535,34 @@ function ENT:CanLinkCrate(crate)
 end
 
 function ENT:Link(Target)
-	if not IsValid(Target) or Target:GetClass() ~= "ace_ammo" then
-		return false, "Racks can only be linked to ammo crates!"
+	if not IsValid(Target) then
+		return false, "Invalid target!"
+	end
+
+	local targetClass = Target:GetClass()
+	if targetClass == "ace_trackingradar" then
+		if self.LinkedRadar == Target then
+			return false, "That radar is already linked to this rack!"
+		end
+
+		if DistSqrBetween(self, Target) >= AmmoLinkDistBase ^ 2 then
+			return false, "That radar is too far to be connected with this rack!"
+		end
+
+		local rackOwner = ACE.GetEntityOwner(self)
+		local radarOwner = ACE.GetEntityOwner(Target)
+		if IsValid(rackOwner) and IsValid(radarOwner) and rackOwner ~= radarOwner then
+			return false, "You can only link a radar that you own!"
+		end
+
+		self.LinkedRadar = Target
+		self:UpdateWireOverlay()
+
+		return true, "Link successful!"
+	end
+
+	if targetClass ~= "ace_ammo" then
+		return false, "Racks can only be linked to ammo crates or tracking radars!"
 	end
 
 	local Blacklist = ACE.AmmoBlacklist[Target.RoundType] or {}
@@ -457,6 +585,12 @@ function ENT:Link(Target)
 end
 
 function ENT:Unlink(Target)
+	if Target == self.LinkedRadar then
+		self.LinkedRadar = NULL
+		self:UpdateWireOverlay()
+		return true, "Unlink successful!"
+	end
+
 	local Success = false
 
 	for i = #self.AmmoLink, 1, -1 do
@@ -530,6 +664,7 @@ function ENT:FireMissile()
 					missile.PortId = nil
 				end
 
+				missile.LinkedRadar = self.LinkedRadar
 				missile:Launch(ShootVec, useRail, self.PodLength, self.LaunchKick)
 
 				self:EmitSound(FireSound, 500, 100)
@@ -687,6 +822,19 @@ function ENT:TriggerInput(iname, value)
 		self.FireMode = math.Clamp(value, 0, 1)
 	elseif iname == "Rail Launch" then
 		self.RailLaunch = value ~= 0
+	elseif iname == "Activate Guidance" then
+		local active = value ~= 0
+
+		if not active and self.ActivateGuidance then
+			ResetMissileGuidance(self.RailGuidanceMissile)
+			self.RailGuidanceMissile = NULL
+			self.SeekerReadyTime = 0
+			ResetRailSeekerOutputs(self)
+		elseif active and not self.ActivateGuidance then
+			self.NextRailSeek = 0
+		end
+
+		self.ActivateGuidance = active
 	end
 end
 
@@ -747,6 +895,55 @@ function ENT:Think()
 			self.Reloading = true
 			self:LoadMissile()
 		end
+	end
+
+	-- Rail-mounted seeker preview and next-ready missile info
+	local _, portdata = FindFirePort(self)
+	local missile = CanFireInPort(portdata) and portdata.Missile or NULL
+
+	if self.CurrentMissile ~= missile then
+		self.CurrentMissile = missile
+		self:TriggerWireOutput("Current Missile", missile)
+		self:TriggerWireOutput("Missile Info", BuildMissileInfo(missile))
+	end
+
+	if self.ActivateGuidance and IsValid(missile) then
+		if self.RailGuidanceMissile ~= missile then
+			ResetMissileGuidance(self.RailGuidanceMissile)
+			self.RailGuidanceMissile = missile
+
+			local warmup = (missile.Guidance and missile.Guidance.SeekerWarmup) or ACE.MissileSeekerWarmup
+			self.SeekerReadyTime = Time + warmup
+			ResetRailSeekerOutputs(self)
+		end
+
+		if Time < self.SeekerReadyTime then
+			ResetRailSeekerOutputs(self)
+		elseif Time >= self.NextRailSeek then
+			self.NextRailSeek = Time + (ACE.MissileSeekerRailInterval or 0.1)
+			missile.SlavePos = (self.TargetPos and self.TargetPos ~= vector_origin) and self.TargetPos or nil
+			missile.LinkedRadar = self.LinkedRadar
+
+			if missile.Guidance and missile.Guidance.GetGuidance then
+				local gData = missile.Guidance:GetGuidance(missile)
+				local progress = missile.Guidance.LockProgress or (gData and gData.TargetPos and 1 or 0)
+
+				if gData and gData.TargetPos then
+					self:TriggerWireOutput("AcquiredTarget", 1)
+					self:TriggerWireOutput("LockProgress", progress)
+					self:TriggerWireOutput("TargetDirection", (gData.TargetPos - missile:GetPos()):GetNormalized())
+				else
+					self:TriggerWireOutput("AcquiredTarget", 0)
+					self:TriggerWireOutput("LockProgress", progress)
+					self:TriggerWireOutput("TargetDirection", vector_origin)
+				end
+			end
+		end
+	elseif IsValid(self.RailGuidanceMissile) then
+		ResetMissileGuidance(self.RailGuidanceMissile)
+		self.RailGuidanceMissile = NULL
+		self.SeekerReadyTime = 0
+		ResetRailSeekerOutputs(self)
 	end
 
 	self:NextThink(Time)
@@ -855,6 +1052,10 @@ function ENT:PreEntityCopy()
 
 	duplicator.StoreEntityModifier(self, "ACFRackInfo", { Id = self.Id })
 
+	if IsValid(self.LinkedRadar) then
+		duplicator.StoreEntityModifier(self, "ACFRadarLink", { entity = self.LinkedRadar:EntIndex() })
+	end
+
 	-- Wire dupe info
 	BaseClass.PreEntityCopy(self)
 end
@@ -871,6 +1072,14 @@ function ENT:PostEntityPaste(Player, Ent, CreatedEntities)
 			end
 		end
 		Ent.EntityMods.ACFAmmoLink = nil
+	end
+
+	if Ent.EntityMods and Ent.EntityMods.ACFRadarLink and Ent.EntityMods.ACFRadarLink.entity then
+		local Radar = CreatedEntities[Ent.EntityMods.ACFRadarLink.entity]
+		if IsValid(Radar) and Radar:GetClass() == "ace_trackingradar" then
+			self:Link(Radar)
+		end
+		Ent.EntityMods.ACFRadarLink = nil
 	end
 
 	-- Wire dupe info
@@ -922,6 +1131,10 @@ function ENT:UpdateWireOverlay()
 		else
 			txt = txt .. "\n\nAmmo not found!\n"
 		end
+	end
+
+	if IsValid(self.LinkedRadar) then
+		txt = txt .. "\nRadar Link: Active"
 	end
 
 	if self.PodLength > 0 and self.RailLaunch then

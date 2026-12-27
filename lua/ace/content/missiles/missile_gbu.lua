@@ -108,7 +108,7 @@ ACE.RegisterWeapon("227kgGBU", {						-- id
 				},
 
 	seekcone	= 60,							-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
-	viewcone	= 80,							-- getting outside this cone will break the lock.  Divided by 2.
+	viewcone	= 60,							-- getting outside this cone will break the lock.  Divided by 2.
 
 	agility	= 1,								-- multiplier for missile turn-rate.
 	ghosttime	= 0.5,									-- Time where this missile will be unable to hit surfaces, in seconds
@@ -155,7 +155,7 @@ ACE.RegisterWeapon("454kgGBU", {						-- id
 				},
 
 	seekcone	= 60,							-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
-	viewcone	= 80,							-- getting outside this cone will break the lock.  Divided by 2.
+	viewcone	= 60,							-- getting outside this cone will break the lock.  Divided by 2.
 
 	agility	= 1,								-- multiplier for missile turn-rate.
 	ghosttime	= 0.5,							-- Time where this missile will be unable to hit surfaces, in seconds
@@ -199,7 +199,7 @@ ACE.RegisterWeapon("909kgGBU", {						-- id
 				},
 
 	seekcone	= 60,							-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
-	viewcone	= 80,							-- getting outside this cone will break the lock.  Divided by 2.
+	viewcone	= 60,							-- getting outside this cone will break the lock.  Divided by 2.
 
 	agility	= 1,								-- multiplier for missile turn-rate.
 	ghosttime	= 0.5,							-- Time where this missile will be unable to hit surfaces, in seconds

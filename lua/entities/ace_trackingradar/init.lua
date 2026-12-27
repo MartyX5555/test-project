@@ -29,6 +29,8 @@ function ENT:Initialize()
 	self.MaxViewCone = 45
 
 	self.ClosestToBeam		= -1
+	self.TrackedTargets		= {}
+	self.LastSARHGuideTime	= 0
 
 	self.Inputs = self:SetWireInputs({ "Active", "Cone" } )
 	self.Outputs = self:SetWireOutputs({"Detected", "Owner [ARRAY]", "Position [ARRAY]", "Velocity [ARRAY]", "ClosestToBeam","IsJammed"} )
@@ -172,6 +174,7 @@ function ENT:SetActive(active)
 		self.OutputData.Velocity = {}
 		self.OutputData.ClosestToBeam = -1
 		self.OutputData.IsJammed = 0
+		self.TrackedTargets = {}
 
 		self.Heat = 21
 	end
@@ -223,6 +226,7 @@ function ENT:Think()
 			local ownArray	= {}
 			local posArray	= {}
 			local velArray	= {}
+			local trackedTargets = {}
 
 			self.ClosestToBeam  = -1
 			local besterr = math.huge --Hugh mungus number
@@ -235,7 +239,7 @@ function ENT:Think()
 				if ACE.HasParent(scanEnt) then continue end
 
 				--skip any flare from vision
-				if scanEnt:GetClass() == "ace_flare" then continue end
+				if scanEnt:GetClass() == "ace_flare" or scanEnt.IsChaff then continue end
 
 				--skip the tracking itself
 				if scanEnt == self then continue end
@@ -325,7 +329,8 @@ function ENT:Think()
 							local NickName = IsValid(Owner) and Owner:GetName() or ""
 
 							table.insert(ownArray , NickName)
-							table.insert(posArray ,entpos + randinac * errorFromAng * 2000 + randinac * ((entpos - thisPos):Length() * (self.InaccuracyMul * 0.8 + GCdis * 0.1 ))) --3
+							local detectedPos = entpos + randinac * errorFromAng * 2000 + randinac * ((entpos - thisPos):Length() * (self.InaccuracyMul * 0.8 + GCdis * 0.1 ))
+							table.insert(posArray, detectedPos) --3
 
 							--IDK if this is more intensive than length
 							local finalvel = Vector(0,0,0)
@@ -336,6 +341,7 @@ function ENT:Think()
 							end
 
 							table.insert(velArray,finalvel)
+							trackedTargets[scanEnt] = { Pos = detectedPos, Vel = finalvel, LastDetection = curTime }
 
 						end
 					end
@@ -345,6 +351,8 @@ function ENT:Think()
 			end
 
 			--self.Outputs = self:SetWireOutputs({"Detected", "Owner [ARRAY]", "Position [ARRAY]", "Velocity [ARRAY]", "ClosestToBeam"} )
+
+			self.TrackedTargets = trackedTargets
 
 			--Some entity passed the test to be valid
 			if self.ClosestToBeam ~= -1 then
@@ -374,7 +382,11 @@ function ENT:Think()
 				self.OutputData.Velocity = {}
 				self.OutputData.ClosestToBeam = -1
 			end
+		else
+			self.TrackedTargets = {}
 		end
+	else
+		self.TrackedTargets = {}
 	end
 
 	if (self.LastStatusUpdate + self.StatusUpdateDelay < curTime) then
@@ -384,6 +396,48 @@ function ENT:Think()
 
 	self:UpdateOverlayText()
 
+end
+
+function ENT:GetTrackedTargets()
+	if not (self.Active and self.Legal and (self.IsJammed or 0) == 0) then
+		return {}
+	end
+
+	return self.TrackedTargets or {}
+end
+
+function ENT:GetClosestTrackedTarget(refPos)
+	local tracked = self:GetTrackedTargets()
+	local now = CurTime()
+	local maxAge = ACE.SARHMaxDetectionAge
+	local useRefPos = refPos and refPos ~= vector_origin
+	local radarPos = self:GetPos()
+	local radarForward = self:GetForward()
+
+	local bestEnt = nil
+	local bestEntry = nil
+	local bestScore = math.huge
+
+	for ent, entry in pairs(tracked) do
+		if not IsValid(ent) then continue end
+		if not entry or (now - (entry.LastDetection or 0)) > maxAge then continue end
+
+		local score
+		if useRefPos then
+			score = entry.Pos:DistToSqr(refPos)
+		else
+			local dir = (entry.Pos - radarPos):GetNormalized()
+			score = math.deg(math.acos(math.Clamp(radarForward:Dot(dir), -1, 1)))
+		end
+
+		if score < bestScore then
+			bestScore = score
+			bestEnt = ent
+			bestEntry = entry
+		end
+	end
+
+	return bestEnt, bestEntry
 end
 
 function ENT:UpdateStatus()

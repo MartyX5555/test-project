@@ -56,8 +56,11 @@ ACE.RegisterWeapon("FIM-92 SAM", {								-- id
 				["4x FIM-92"] = true
 			},
 
-	seekcone           = 15,									-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 35
-	viewcone           = 60,									-- getting outside this cone will break the lock.  Divided by 2.	--was 55
+	seekcone           = 17.5,									-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 35
+	viewcone           = 58,									-- getting outside this cone will break the lock.  Divided by 2.	--was 55
+	seekreduction      = 0.3,		-- Fraction of the seek cone used to track once locked
+	irccm              = 0.6,		-- Flare resistance, 0 = none, 1 = immune
+	locktime           = 1,		-- Seconds needed to acquire a full lock
 
 	agility            = 3,										-- multiplier for missile turn-rate.		--was 1
 	armdelay           = 0.00,									-- minimum fuse arming delay		-was 0.3
@@ -106,8 +109,11 @@ ACE.RegisterWeapon("Mistral SAM", {								-- id
 					["2x FIM-92"] = true
 				},
 
-	seekcone   = 15,										-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 35
-	viewcone   = 60,										-- getting outside this cone will break the lock.  Divided by 2.	--was 55
+	seekcone   = 17.5,										-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 35
+	viewcone   = 58,										-- getting outside this cone will break the lock.  Divided by 2.	--was 55
+	seekreduction = 0.3,		-- Fraction of the seek cone used to track once locked
+	irccm      = 0.7,		-- Flare resistance, 0 = none, 1 = immune
+	locktime   = 1.2,		-- Seconds needed to acquire a full lock
 
 	agility    = 2,											-- multiplier for missile turn-rate.		--was 1
 	guidelay   = 0,										-- Required time (in seconds) for missile to start guiding at target once launched
@@ -159,7 +165,9 @@ ACE.RegisterWeapon("Strela-1 SAM", {								-- id
 					},
 
 	seekcone           = 15,									-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
-	viewcone           = 60,									-- getting outside this cone will break the lock.  Divided by 2.
+	viewcone           = 58,									-- getting outside this cone will break the lock.  Divided by 2.
+	irccm              = 0,		-- Flare resistance, 0 = none, 1 = immune
+	seekreduction      = 0.3,		-- Fraction of the seek cone used to track once locked
 
 	agility            = 1,										-- multiplier for missile turn-rate.	--was 1.5
 	armdelay           = 0.00,									-- minimum fuse arming delay

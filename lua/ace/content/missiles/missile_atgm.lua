@@ -314,8 +314,8 @@ ACE.RegisterWeapon("FGM-148 ASM", {
 
 	fuses			= {"Contact", "Optical"},
 
-	seekcone		= 5,										-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 25
-	viewcone		= 80,										-- getting outside this cone will break the lock.  Divided by 2.
+	seekcone		= 3.75,										-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 25
+	viewcone		= 50,										-- getting outside this cone will break the lock.  Divided by 2.
 	racks			= {											-- a whitelist for racks that this missile can load into.
 					["1x Javelin"] = true
 					},

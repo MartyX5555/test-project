@@ -13,6 +13,7 @@ function ENT:Initialize()
 
 	self.Heat		= self.Heat or 1
 	self.Life		= self.Life or 0.1
+	self.SpawnTime	= CurTime()
 
 	local phys = self:GetPhysicsObject()
 	if IsValid( phys ) then
@@ -36,13 +37,28 @@ function ENT:Think()
 
 	if self:WaterLevel() == 3 then
 		self.Heat = 0
+		self.BaseHeat = 0
 		self:StopParticles()
 
 		return false
 	end
 
+	self:DecayHeat()
+
 	self:NextThink( CurTime() + 0.1 )
 	return true
+end
+
+-- Full heat for the first part of its life, then a linear fade until it burns out
+function ENT:DecayHeat()
+	-- The round sets Heat after spawning, so the starting value is captured here
+	self.BaseHeat = self.BaseHeat or self.Heat
+
+	local age = (CurTime() - self.SpawnTime) / self.Life
+	local full = ACE.FlareFullHeatFraction
+	local mul = age <= full and 1 or math.Clamp((1 - age) / (1 - full), 0, 1)
+
+	self.Heat = self.BaseHeat * mul
 end
 
 function ENT:PhysicsCollide( Table )

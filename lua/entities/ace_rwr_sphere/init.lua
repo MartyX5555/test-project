@@ -29,7 +29,7 @@ function ENT:Initialize()
 	self:GetPhysicsObject():SetMass(65)
 
 	self.Inputs = self:SetWireInputs({ "Active" } )
-	self.Outputs = self:SetWireOutputs({"Detected"} )
+	self.Outputs = self:SetWireOutputs({"Detected", "LaunchWarning"} )
 
 	self:SetActive(false)
 
@@ -72,6 +72,7 @@ function ENT:SetActive(active)
 		self.AutomaticFrameAdvance = false
 
 		self:TriggerWireOutput("Detected", 0 )
+		self:TriggerWireOutput("LaunchWarning", 0 )
 	end
 
 end
@@ -96,9 +97,10 @@ function ENT:Think()
 		local ScanArray = ACE.radarEntities
 		local thisPos = self:GetPos()
 		local detected = 0
+		local launchWarning = 0
 
 
-		for _, scanEnt in pairs(ScanArray) do
+		for scanEnt, _ in pairs(ScanArray) do
 
 			if IsValid(scanEnt) then
 
@@ -124,11 +126,44 @@ function ENT:Think()
 
 						if not LOStr.Hit then --Trace did not hit world
 							detected = 1
+
+							if scanEnt:GetClass() == "ace_trackingradar" and (curTime - (scanEnt.LastSARHGuideTime or 0)) <= ACE.SARHMaxDetectionAge then
+								launchWarning = 1
+							end
 						end
 					end
 				end
 			end
 		end
+
+		if ACE.ActiveRadarMissiles then
+			for missile, _ in pairs(ACE.ActiveRadarMissiles) do
+				if not IsValid(missile) then continue end
+
+				local entpos = missile:GetPos()
+				local difpos = (thisPos - entpos)
+				local missileCone = (missile.Guidance and missile.Guidance.ViewCone) or 70
+				local missileDir = missile:GetForward()
+				local toRwr = difpos:GetNormalized()
+				local missileAng = math.deg(math.acos(math.Clamp(missileDir:Dot(toRwr), -1, 1)))
+
+				if missileAng <= missileCone then
+					local LOStr = util.TraceLine({
+						start = thisPos,
+						endpos = entpos,
+						collisiongroup = COLLISION_GROUP_WORLD,
+						filter = function(ent) if ent:GetClass() ~= "worldspawn" then return false end end
+					})
+
+					if not LOStr.Hit then
+						detected = 1
+						launchWarning = 1
+					end
+				end
+			end
+		end
+
 		self:TriggerWireOutput("Detected", detected )
+		self:TriggerWireOutput("LaunchWarning", launchWarning )
 	end
 end

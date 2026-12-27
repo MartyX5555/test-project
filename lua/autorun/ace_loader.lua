@@ -116,6 +116,21 @@ ACE.MVScale               = 0.5							-- Propellant to MV convertion expotential
 ACE.PDensity              = 1.6							-- Gun propellant density (Real powders go from 0.7 to 1.6, i'm using higher densities to simulate case bottlenecking)
 ACE.PhysMaxVel            = 8000
 ACE.MissileInRackTimeout  = 10							-- Max seconds a missile or inert bomb can stay in FlightInRack before safe dismount
+ACE.MissileIOGDuration    = 2.5							-- Seconds of inertial guidance after temporary lock loss before ballistic flight
+ACE.MissileTrackGateMul   = 0.35						-- Fraction of seeker FOV used for tracking gate once locked
+ACE.MissileSeekerRailInterval = 0.1						-- Seconds between rail-mounted seeker polls
+ACE.MissileLockTime       = 0.8							-- Seconds required to acquire a full seeker lock
+ACE.MissileSeekerWarmup   = 0.5							-- Seconds of seeker warmup when activating guidance on the rail
+ACE.FlareClusterRadius    = 300							-- Radius around a target within which flares cluster for IR distraction
+ACE.MissilePitbullRange   = 12000						-- Range at which active radar missiles switch to autonomous terminal homing
+ACE.SARHMaxDetectionAge   = 1.0							-- Max age in seconds of a radar detection usable by SARH guidance
+ACE.FlareHeatPerKg        = 3000						-- Starting heat of a flare per kg of filler
+ACE.FlareFullHeatFraction = 0.3							-- Fraction of its life a flare keeps full heat before fading out
+ACE.ChaffBurnMultiplier   = 0.6							-- Chaff dissipation rate, scaled by the flare burn multiplier
+ACE.ChaffSignatureMul     = 2							-- Radar signature per kg of chaff filler, 1 equals a real target
+ACE.ChaffMinSignature     = 0.5							-- Weakest chaff cloud a radar seeker reacts to, after its irccm
+ACE.ChaffVelocityMul      = 0.125							-- Fraction of the launch velocity kept by chaff
+ACE.ActiveRadarMissiles   = ACE.ActiveRadarMissiles or {}	-- Active radar missiles tracked across reloads
 
 
 ACE.NormalizationFactor   = 0.15						-- at 0.1(10%) a round hitting a 70 degree plate will act as if its hitting a 63 degree plate, this only applies to capped and LRP ammunition.
