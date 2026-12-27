@@ -101,7 +101,7 @@ function ENT:Think()
 
 	if self.Active and self.IsLegal then
 
-		local ScanArray = ACE.radarEntities
+		local ScanArray = ACE.GetEmitters()
 
 		local thisPos = self:GetPos()
 		local detected = 0
@@ -111,7 +111,7 @@ function ENT:Think()
 		local launchAngs = {}
 		local randinac = Angle(1 + math.Rand(-0.15,0.15),1 + math.Rand(-0.05,0.05),0)
 
-		for scanEnt, _ in pairs(ScanArray) do
+		for _, scanEnt in ipairs(ScanArray) do
 
 			if IsValid(scanEnt) then
 				local entpos = scanEnt:GetPos()
@@ -119,6 +119,9 @@ function ENT:Think()
 				local radActive = scanEnt.Active
 
 				if radActive then
+					-- Jammers and spherical radars have no cone: they are heard from any side of them
+					local cone = scanEnt.Cone or (scanEnt.Class == "DIR-AM" and scanEnt.ConeDegs) or 360
+
 					local nonlocang = (-difpos):Angle()
 					local ang = scanEnt:WorldToLocalAngles(difpos:Angle())	--Used for testing if inrange
 					local ang2 = self:WorldToLocalAngles(nonlocang)
@@ -126,7 +129,7 @@ function ENT:Think()
 					local absang2 = Angle(math.abs(ang2.p),math.abs(ang2.y),0) --Since I like ABS so much
 
 
-					if absang.p < (scanEnt.Cone + 8)  and absang.y < (scanEnt.Cone + 8) and absang2.p < self.Cone and absang2.y < self.Cone then --Entity is within radar cone
+					if absang.p < (cone + 8)  and absang.y < (cone + 8) and absang2.p < self.Cone and absang2.y < self.Cone then --Entity is within radar cone
 
 						local LOStr = util.TraceLine( {
 							start = thisPos ,
@@ -141,7 +144,7 @@ function ENT:Think()
 							detected = 1
 
 							local noisyAng = Angle(nonlocang.p * randinac.p, nonlocang.y * randinac.y, nonlocang.r * randinac.r)
-							table.insert(radIDs,ACE.radarIDs[scanEnt])
+							table.insert(radIDs,ACE.radarIDs[scanEnt] or 0) -- jammers have no ID
 							table.insert(detAngs, noisyAng ) --3
 
 							if scanEnt:GetClass() == "ace_trackingradar" and (curTime - (scanEnt.LastSARHGuideTime or 0)) <= ACE.SARHMaxDetectionAge then

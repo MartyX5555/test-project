@@ -286,6 +286,91 @@ suite("emitters", function()
 	check(table.HasValue(g:GetWhitelistedEntsInCone(m), pod), "jammed missile homes on the pod")
 end)
 
+suite("jamming", function()
+	base = Vector(-4000, 4000, 1500)
+	local radar = MakeACE_TrackingRadar(bot, base, angle_zero, "Large-TRACK")
+	made[#made + 1] = radar
+	radar.NextLegalCheck, radar.Legal = math.huge, true
+	ACE.AddRadarEmitter(radar) -- the collector only runs next tick
+	radar:SetActive(true)
+	radar.Burnthrough = 100 -- 3937 units, so both ranges fit in the map
+	radar.Cone = 5
+	radar.ICone = 5
+	radar.InaccuracyMul, radar.DPLRFAC, radar.ConeInducedGCTRSize = 0, 62, 50
+
+	local near, far = hotProp(base + Vector(2000, 0, 0), 0), hotProp(base + Vector(6000, 0, 0), 0)
+	for _, p in ipairs({ near, far }) do
+		p:GetPhysicsObject():EnableMotion(false)
+		ACE.AddEntityToCollector(p, true)
+	end
+	radar:Think()
+	check(radar.TrackedTargets[near] and radar.TrackedTargets[far], "a clear radar sees both")
+
+	local pod = spawn("ace_ecm", base + Vector(9000, 0, 0))
+	ACE.AddECMPod(pod)
+	pod:TriggerInput("JamPos", radar:GetPos())
+	pod.IsLegal = true
+	pod:SetActive(true)
+	pod:Think()
+	check(pod.CurrentlyJamming == 0, "the pod warms up first")
+	pod.ReadyAt, pod.LastThink = 0, CurTime() - 1
+	local energy = pod.JamEnergy
+	pod:Think()
+	check(math.abs(energy - pod.JamEnergy - 10) < 0.5, "battery drains 10 per second")
+	check(pod.CurrentlyJamming >= 1 and ACE.GetJamStrength(radar) > 0.8, "radar in the beam is jammed")
+	check(radar.JamDir:Dot(Vector(1, 0, 0)) > 0.99, "and knows where from")
+
+	radar:Think()
+	check(radar.TrackedTargets[near] and not radar.TrackedTargets[far], "burns through only up close")
+	check(next(radar:GetTrackedTargets()) ~= nil, "burnthrough tracks can be used")
+
+	radar.JamUntil = 0
+	pod:TriggerInput("JamDirection", Vector(0, 1, 0))
+	pod:Think()
+	check(ACE.GetJamStrength(radar) == 0, "a beam looking away does nothing")
+
+	local m = missile("AIM-120 AAM", base + Vector(3000, 0, 0))
+	m.Launched = true
+	ACE.Missiles[m] = true
+	pod:TriggerInput("JamPos", m:GetPos())
+	pod:Think()
+	check(ACE.GetJamStrength(m) > 0.5, "flying missiles get jammed")
+	ACE.Missiles[m] = nil
+
+	m:SetAngles(angle_zero)
+	local g = table.Copy(ACE.Guidance.Radar)
+	g:Init()
+	g:Configure(m)
+	g.IsPitbull = true
+	g.Target = far -- ahead of the missile
+	g.LastSeek = 0
+	pod:SetPos(m:GetPos() + Vector(3000, 100, 0))
+	g:CheckTarget(m)
+	check(g.Target == pod, "a locked seeker goes for the jammer")
+
+	local semi = table.Copy(ACE.Guidance.Semiactive)
+	semi:Init()
+	semi:Configure(m)
+	local out = semi:GetGuidance(m)
+	check(semi.Target == pod and out.TargetPos, "SARH homes on jam without a radar")
+	m.JamUntil = 0
+	check(semi:GetGuidance(m).TargetPos, "and keeps the jammer afterwards")
+
+	local gps = table.Copy(ACE.Guidance.GPS)
+	gps.GetWireTarget = function() return Vector(100, 0, 0) end
+	gps.FirstGuidance = true
+	check(gps:GetGuidance(m).TargetPos, "gps has its point")
+	ACE.Jam(m, 1, 1)
+	check(not gps:GetGuidance(m).TargetPos, "jammed gps loses it")
+
+	for _, class in ipairs({ "ace_rwr_dir", "ace_rwr_sphere" }) do
+		local rwr = spawn(class, pod:GetPos() + Vector(-500, 0, 0))
+		rwr.Active, rwr.IsLegal, rwr.Legal, rwr.Cone, rwr.NextLegalCheck = true, true, true, 90, math.huge
+		rwr:Think()
+		check(rwr.Outputs.Detected.Value == 1, class .. " hears the jammer")
+	end
+end)
+
 suite("review_fixes", function()
 	base = Vector(-4000, 0, 1500)
 	local t = list.Get("SPECSRoundTypes")

@@ -12,5 +12,6 @@ ACE.RegisterTrackRadar("Large-TRACK", {
 	model		= "models/missiles/radar_big.mdl",
 	class		= "DIR-TRACK",
 	weight		= 600,
+	burnthrough	= 400,				--Metres at which it sees through jamming with a 5 degree cone, at full jammer strength. 0 never does
 	viewcone	= 15				--sets the cone of this radar in degrees. this represents the half of the total cone, so 15 means 30 degrees in total
 } )

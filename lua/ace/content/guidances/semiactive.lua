@@ -9,6 +9,42 @@ Guidance.SeekDelay = 0.5 -- Guidance instance must wait this long between target
 Guidance.SeekCone = 20 -- Cone to acquire targets within.
 Guidance.ViewCone = 25 -- Cone to retain targets within.
 
+-- The jammer closest to where the seeker is looking, if any is inside its cones
+local function FindJammer(self, missile)
+	local Lib = ACE.GuidanceLib
+	local missilePos = missile:GetPos()
+	local forward = missile:GetForward()
+	local aim = IsValid(self.Target) and self.Target:WorldSpaceCenter() or missile.SlavePos
+	local refDir = aim and (aim - missilePos):GetNormalized() or forward
+	local best, bestAng = nil, self.SeekCone
+
+	for _, pod in ipairs(ACE.GetActiveECMs()) do
+		local pos = pod:WorldSpaceCenter()
+		local dir = (pos - missilePos):GetNormalized()
+		local ang = Lib.AngleBetween(refDir, dir)
+
+		if ang <= bestAng and Lib.AngleBetween(forward, dir) <= self.ViewCone and Lib.HasWorldLOS(missilePos, pos) then
+			best, bestAng = pod, ang
+		end
+	end
+
+	return best
+end
+
+-- Guides on the jammer itself, which needs no radar
+local function HomeOnJam(self, missile, pod)
+	local targetPos = pod:WorldSpaceCenter()
+
+	if (targetPos - missile:GetPos()):GetNormalized():Dot(missile:GetForward()) < self.ViewConeCos then
+		ACE.GuidanceLib.DropLock(self)
+		return {}
+	end
+
+	ACE.GuidanceLib.TrackTarget(self, missile, targetPos)
+
+	return { TargetPos = targetPos, ViewCone = self.ViewCone }
+end
+
 function Guidance:Init()
 	ACE.GuidanceLib.StartSeeker(self)
 end
@@ -22,6 +58,22 @@ function Guidance:Configure(missile)
 end
 
 function Guidance:GetGuidance(missile)
+	if IsValid(self.Target) and self.Target:GetClass() == "ace_ecm" then
+		return HomeOnJam(self, missile, self.Target)
+	end
+
+	local jammed = ACE.GetJamStrength(missile) > 0
+
+	if jammed then
+		local pod = FindJammer(self, missile)
+
+		if pod then
+			ACE.GuidanceLib.DropLock(self)
+			self.Target = pod
+			return HomeOnJam(self, missile, pod)
+		end
+	end
+
 	local radar = missile.LinkedRadar
 	if not (IsValid(radar) and radar.GetTrackedTargets) then
 		ACE.GuidanceLib.DropLock(self)
@@ -32,7 +84,8 @@ function Guidance:GetGuidance(missile)
 	local maxAge = ACE.SARHMaxDetectionAge
 	local tracked = radar:GetTrackedTargets()
 
-	if not IsValid(self.Target) then
+	-- A jammed seeker keeps what it has but cannot pick up anything new
+	if not IsValid(self.Target) and not jammed then
 		self:CheckTarget(missile, radar)
 	end
 

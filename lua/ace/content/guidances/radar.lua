@@ -105,12 +105,13 @@ function Guidance:GetGuidance(missile)
 
 	-- Mid-course datalink phase via linked tracking radar before pitbull transition
 	local radar = missile.LinkedRadar
+	local jammed = ACE.GetJamStrength(missile) > 0 -- no datalink through jamming
 
 	if not self.IsPitbull then
 		local targetEnt = nil
 		local targetEntry = nil
 
-		if IsValid(radar) and radar.GetTrackedTargets then
+		if not jammed and IsValid(radar) and radar.GetTrackedTargets then
 			local tracked = radar:GetTrackedTargets()
 
 			if IsValid(self.Target) then
@@ -150,7 +151,7 @@ function Guidance:GetGuidance(missile)
 				self.LockProgress = 0
 
 				-- Too far for the seeker: coast on the last prediction, the radar may find it again
-				if missile.LastTargetPos and missile:GetPos():Distance(missile.LastTargetPos) > self.PitbullRange then
+				if not jammed and missile.LastTargetPos and missile:GetPos():Distance(missile.LastTargetPos) > self.PitbullRange then
 					return {}
 				end
 			end
@@ -188,6 +189,13 @@ end
 function Guidance:CheckTarget(missile)
 
 	if IsValid(self.Target) then
+		-- A jammed seeker leaves its target for a jammer it can see (home on jam)
+		if ACE.GetJamStrength(missile) > 0 and self.Target:GetClass() ~= "ace_ecm" then
+			local pod = self:AcquireLock(missile)
+			if IsValid(pod) then self.Target = pod end
+			return
+		end
+
 		CheckChaffSeduction(self, missile)
 		return
 	end

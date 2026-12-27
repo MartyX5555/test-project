@@ -131,6 +131,8 @@ ACE.ChaffSignatureMul     = 2							-- Radar signature per kg of chaff filler, 1
 ACE.ChaffMinSignature     = 0.5							-- Weakest chaff cloud a radar seeker reacts to, after its irccm
 ACE.ChaffVelocityMul      = 0.125							-- Fraction of the launch velocity kept by chaff
 ACE.ActiveRadarMissiles   = ACE.ActiveRadarMissiles or {}	-- Active radar missiles tracked across reloads
+ACE.RadarJamDuration      = 0.45	-- Seconds a radar stays jammed after the jammer last reached it
+ACE.MissileJamDuration    = 1	-- Same for missiles
 
 
 ACE.NormalizationFactor   = 0.15						-- at 0.1(10%) a round hitting a 70 degree plate will act as if its hitting a 63 degree plate, this only applies to capped and LRP ammunition.

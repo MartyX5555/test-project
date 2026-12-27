@@ -48,17 +48,33 @@ function ACE.GetActiveECMs()
 	return pods
 end
 
+-- Everything a radar warning receiver can pick up, active or not
+function ACE.GetEmitters()
+	local emitters = {}
+
+	for radar in pairs(ACE.radarEntities) do
+		emitters[#emitters + 1] = radar
+	end
+
+	for pod in pairs(ACE.ECMPods) do
+		emitters[#emitters + 1] = pod
+	end
+
+	return emitters
+end
+
 --[[
 	Jamming lasts for a short time and has to be reapplied, so a jammer that stops,
 	dies or looks away needs no cleanup. The strongest one in effect counts.
 ]]--
-function ACE.Jam(target, strength, duration)
+function ACE.Jam(target, strength, duration, dir)
 	local now = CurTime()
 
 	if now < (target.JamUntil or 0) and strength < target.JamStrength then return end
 
 	target.JamStrength = strength
 	target.JamUntil = now + duration
+	target.JamDir = dir or vector_origin -- towards the jammer
 end
 
 -- 0 when not jammed

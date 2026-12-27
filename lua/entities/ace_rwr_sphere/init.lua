@@ -94,13 +94,13 @@ function ENT:Think()
 
 	if self.Active and self.IsLegal then
 
-		local ScanArray = ACE.radarEntities
+		local ScanArray = ACE.GetEmitters()
 		local thisPos = self:GetPos()
 		local detected = 0
 		local launchWarning = 0
 
 
-		for scanEnt, _ in pairs(ScanArray) do
+		for _, scanEnt in ipairs(ScanArray) do
 
 			if IsValid(scanEnt) then
 
@@ -113,7 +113,9 @@ function ENT:Think()
 					local ang = scanEnt:WorldToLocalAngles(difpos:Angle())	--Used for testing if inrange
 					local absang = Angle(math.abs(ang.p),math.abs(ang.y),0) --Since I like ABS so much
 
-					if (absang.p < scanEnt.Cone and absang.y < scanEnt.Cone) then --Entity is within radar cone
+					local cone = scanEnt.Cone or (scanEnt.Class == "DIR-AM" and scanEnt.ConeDegs) or 360
+
+					if (absang.p < cone and absang.y < cone) then --Entity is within radar cone
 
 						local LOStr = util.TraceLine( {
 							start = thisPos,

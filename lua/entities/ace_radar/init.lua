@@ -59,6 +59,14 @@ end
 
 
 
+function ENT:InitializeOnCollector()
+	ACE.AddRadarEmitter(self)
+end
+
+function ENT:OnRemoveCollectorData()
+	ACE.RemoveRadarEmitter(self)
+end
+
 function ENT:ConfigureForClass()
 
 	local behaviour = ACEM.RadarBehaviour[self.Class]
@@ -243,7 +251,13 @@ function ENT:ScanForMissiles()
 
 	local thisPos = self:GetPos()
 
+	-- When jammed only missiles this close still show up
+	local jam = ACE.GetJamStrength(self)
+	local burnReachSqr = jam > 0 and (40 / jam * 39.37) ^ 2 or math.huge
+
 	for _, missile in pairs(missiles) do
+
+		if thisPos:DistToSqr(missile.CurPos) > burnReachSqr then continue end
 
 		i = i + 1
 
@@ -330,6 +344,10 @@ function ENT:UpdateWireOverlay()
 	local txt = "Status: " .. status
 
 	txt = txt .. "\n\nView Cone: " .. math.Round(cone * 2, 2) .. " deg"
+
+	if ACE.GetJamStrength(self) > 0 then
+		txt = txt .. "\n\nWarning: Jammed"
+	end
 
 	txt = txt .. "\nMax Range: " .. (isnumber(range) and math.Round(range / 39.37 , 2) .. " m" or "Unlimited" )
 

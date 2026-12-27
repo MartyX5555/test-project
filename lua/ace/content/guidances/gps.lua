@@ -89,7 +89,7 @@ function Guidance:GetFallbackWireInputs(missile)
 end
 
 
-function Guidance:GetGuidance(_)
+function Guidance:GetGuidance(missile)
 
 	local posVec = self:GetWireTarget()
 
@@ -99,6 +99,11 @@ function Guidance:GetGuidance(_)
 		end
 		self.FirstGuidance = false
 		self.TargetPos = posVec
+	end
+
+	-- Jamming loses the coordinates for good once the missile has them
+	if ACE.GetJamStrength(missile) > 0 then
+		self.TargetPos = nil
 	end
 
 	return {TargetPos = self.TargetPos, ViewCone = self.ViewCone}
