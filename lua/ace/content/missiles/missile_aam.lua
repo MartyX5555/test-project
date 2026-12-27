@@ -62,8 +62,7 @@ ACE.RegisterWeapon("AIM-9 AAM", {								-- id
 	seekcone           = 17.5,								-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 25
 	viewcone           = 50,								-- getting outside this cone will break the lock.  Divided by 2.		--was 30
 	seekreduction      = 0.3,		-- Fraction of the seek cone used to track once locked
-	irccm              = 0.5,		-- Flare resistance, 0 = none, 1 = immune
-	minflares          = 2,		-- Flares that must burn close together to draw the seeker off
+	irccm              = 0.8,		-- Flare resistance, 0 = none, 1 = immune
 	locktime           = 0.8,		-- Seconds needed to acquire a full lock
 
 	agility            = 3,									-- multiplier for missile turn-rate.	--was 5

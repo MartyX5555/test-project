@@ -91,7 +91,7 @@ suite("gate_irccm_iog", function()
 	local ir = table.Copy(ACE.Guidance.Infrared)
 	ir:Init()
 	ir:Configure(m)
-	check(math.abs(ir.SeekCone - 21) < 0.01 and ir.IRCCM == 0.5 and ir.SeekReduction == 0.3, "AIM-9 values")
+	check(math.abs(ir.SeekCone - 21) < 0.01 and ir.IRCCM == 0.8 and ir.SeekReduction == 0.3, "AIM-9 values")
 	local list = {}
 	ir.GetWhitelistedEntsInCone = function() return list end
 	local function lock() ir.LastSeek = 0 return (ir:AcquireLock(m)) end
@@ -432,23 +432,21 @@ suite("new_guidances", function()
 	check(math.abs(top:GetGuidance(m).TargetPos.z - (hot:GetPos().z + 25)) < 1, "dives when close")
 end)
 
-suite("min_flares", function()
+suite("irccm_flares", function()
 	base = Vector(4000, -4000, 1500)
 	local m = missile("AIM-9 AAM")
 	local ir = table.Copy(ACE.Guidance.Infrared)
 	ir:Init()
 	ir:Configure(m)
-	check(ir.MinFlares == 2, "AIM-9 needs two")
+	check(ir.IRCCM == 0.8, "AIM-9 irccm")
 	local list = {}
 	ir.GetWhitelistedEntsInCone = function() return list end
 	local function lock() ir.LastSeek = 0 return (ir:AcquireLock(m)) end
-	local target = hotProp(around(3000, 0), 100)
-	list = { target, flare(around(3000, 2), 5000) }
-	check(lock() == target, "one flare, however hot, is ignored")
-	list[#list + 1] = flare(around(3000, 2.1), 5000)
-	check(lock():GetClass() == "ace_flare", "two together draw it off")
-	list[#list] = flare(around(3000, -12), 5000)
-	check(lock() == target, "two apart do not")
+	local target = hotProp(around(3000, 0), 500)
+	list = { target, flare(around(3000, 2), 1800) }
+	check(lock() == target, "a weak flare does not beat a hot target")
+	list[2] = flare(around(3000, 2), 9000)
+	check(lock():GetClass() == "ace_flare", "a single strong flare can")
 end)
 
 suite("review_fixes", function()

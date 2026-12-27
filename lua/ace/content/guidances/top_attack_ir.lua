@@ -29,7 +29,6 @@ function Guidance:Configure(missile)
 	self.SeekCone			= (ACE.GetGunValue(missile.BulletData, "seekcone") or Guidance.SeekCone) * 1.2
 	self.SeekSensitivity	= ACE.GetGunValue(missile.BulletData, "seeksensitivity") or Guidance.SeekSensitivity
 	self.IRCCM				= math.Clamp(ACE.GetGunValue(missile.BulletData, "irccm") or 0, 0, 1)
-	self.MinFlares = ACE.GetGunValue(missile.BulletData, "minflares") or 1
 	self.SeekReduction		= ACE.GetGunValue(missile.BulletData, "seekreduction") or ACE.MissileTrackGateMul
 	self.LockTime			= math.max(ACE.GetGunValue(missile.BulletData, "locktime") or ACE.MissileLockTime, 0)
 	self.SeekerWarmup		= math.max(ACE.GetGunValue(missile.BulletData, "seekerwarmup") or ACE.MissileSeekerWarmup, 0)
