@@ -175,6 +175,7 @@ local function ResetMissileGuidance(missile)
 		guidance.Target = nil
 		guidance.PendingTarget = nil
 		guidance.LockProgress = 0
+		guidance.Datalink = nil
 	end
 end
 

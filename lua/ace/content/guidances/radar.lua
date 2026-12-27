@@ -139,53 +139,76 @@ function Guidance:Configure(missile)
 
 end
 
+-- Switches the missile to its own seeker
+local function GoPitbull(self, missile)
+	self.IsPitbull = true
+
+	if missile.Launched then
+		ACE.ActiveRadarMissiles[missile] = true
+	end
+end
+
 --TODO: still a bit messy, refactor this so we can check if a flare exits the viewcone too.
 function Guidance:GetGuidance(missile)
 
 	local now = CurTime()
 
 	-- Mid-course datalink phase via linked tracking radar before pitbull transition
-	if IsValid(missile.LinkedRadar) and not self.IsPitbull and missile.LinkedRadar.GetTrackedTargets then
-		local tracked = missile.LinkedRadar:GetTrackedTargets()
+	local radar = missile.LinkedRadar
+
+	if not self.IsPitbull then
 		local targetEnt = nil
 		local targetEntry = nil
 
-		if IsValid(self.Target) then
-			local entry = tracked[self.Target]
-			if entry and (now - (entry.LastDetection or 0)) <= ACE.SARHMaxDetectionAge then
-				targetEnt = self.Target
-				targetEntry = entry
+		if IsValid(radar) and radar.GetTrackedTargets then
+			local tracked = radar:GetTrackedTargets()
+
+			if IsValid(self.Target) then
+				local entry = tracked[self.Target]
+				if entry and (now - (entry.LastDetection or 0)) <= ACE.SARHMaxDetectionAge then
+					targetEnt = self.Target
+					targetEntry = entry
+				end
+			end
+
+			if not targetEnt then
+				targetEnt, targetEntry = radar:GetClosestTrackedTarget(missile.SlavePos)
 			end
 		end
 
-		if not targetEnt then
-			targetEnt, targetEntry = missile.LinkedRadar:GetClosestTrackedTarget(missile.SlavePos)
-		end
-
 		if IsValid(targetEnt) and targetEntry then
-			local dist = missile:GetPos():Distance(targetEntry.Pos)
-			if dist > self.PitbullRange then
+			self.Datalink = true
+
+			if missile:GetPos():Distance(targetEntry.Pos) > self.PitbullRange then
 				self.Target = targetEnt
 				self.LockProgress = 1
 				missile.LastTargetPos = targetEntry.Pos
 				missile.TargetVelocity = targetEntry.Vel or vector_origin
 				self.TargetPos = targetEntry.Pos
 				return { TargetPos = targetEntry.Pos, ViewCone = self.ViewCone }
-			else
-				self.IsPitbull = true
-				if missile.Launched then
-					ACE.ActiveRadarMissiles[missile] = true
+			end
+
+			-- Hand the track over: the seeker must see the target itself, but needs no new lock time
+			self.Target = nil
+			self.PendingTarget = targetEnt
+			self.LockProgress = 1
+			GoPitbull(self, missile)
+		else
+			if self.Datalink then
+				-- What the radar was tracking is not something the seeker has seen
+				self.Target = nil
+				self.LockProgress = 0
+
+				-- Too far for the seeker: coast on the last prediction, the radar may find it again
+				if missile.LastTargetPos and missile:GetPos():Distance(missile.LastTargetPos) > self.PitbullRange then
+					return {}
 				end
 			end
-		else
-			self.IsPitbull = true
+
 			if missile.Launched then
-				ACE.ActiveRadarMissiles[missile] = true
+				GoPitbull(self, missile)
 			end
 		end
-	elseif not IsValid(missile.LinkedRadar) and missile.Launched then
-		self.IsPitbull = true
-		ACE.ActiveRadarMissiles[missile] = true
 	end
 
 	self:CheckTarget(missile)
@@ -240,7 +263,10 @@ function Guidance:CheckTarget(missile)
 			if self.PendingTarget ~= cand then
 				self.PendingTarget = cand
 				self.LockProgress = 0
+				dt = 0 -- nothing has been tracked yet
 			end
+
+			dt = math.min(dt, self.SeekDelay) -- time spent not looking does not count
 
 			if self.LockTime <= 0 then
 				self.LockProgress = 1

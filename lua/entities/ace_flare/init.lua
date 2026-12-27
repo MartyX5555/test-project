@@ -12,7 +12,7 @@ function ENT:Initialize()
 	self:SetGravity( 0.01 )
 
 	self.Heat		= self.Heat or 1
-	self.Life		= self.Life or 0.1
+	self.Life		= math.max(self.Life or 0.1, 0.1) -- an empty round must not divide by zero
 	self.SpawnTime	= CurTime()
 
 	local phys = self:GetPhysicsObject()

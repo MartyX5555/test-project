@@ -123,7 +123,10 @@ function Guidance:CheckTarget(missile)
 			if self.PendingTarget ~= cand then
 				self.PendingTarget = cand
 				self.LockProgress = 0
+				dt = 0 -- nothing has been tracked yet
 			end
+
+			dt = math.min(dt, self.SeekDelay) -- time spent not looking does not count
 
 			if self.LockTime <= 0 then
 				self.LockProgress = 1
