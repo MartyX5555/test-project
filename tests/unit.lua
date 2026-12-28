@@ -288,6 +288,40 @@ suite("chaff_cloud", function()
 end)
 
 
+suite("chaff_notch", function()
+	base = Vector(4000, 4000, 3000) -- clear of the other suites
+	local m = missile("AIM-120 AAM")
+	local g = table.Copy(ACE.Guidance.Radar)
+	g:Init()
+	g:Configure(m)
+	-- an entity's velocity cannot be faked, so the locked target is a stand in
+	local vel = Vector()
+	local pos = around(3000, 0)
+	local target = {
+		IsValid = function() return true end,
+		GetPos = function() return pos end,
+		WorldSpaceCenter = function() return pos end,
+		GetVelocity = function() return vel end,
+	}
+	local function seduced(v)
+		vel = v
+		g.Target, g.LastSeek = target, 0
+		g:CheckTarget(m)
+		return g.Target ~= target
+	end
+	check(not seduced(Vector(0, 900, 0)), "notching without chaff keeps the lock")
+	local c = ents.Create("ace_chaff")
+	c.Life, c.RadarSig = 10, 2.4
+	c:SetPos(around(3000, 1))
+	c:Spawn()
+	c:GetPhysicsObject():EnableMotion(false)
+	made[#made + 1] = c
+	check(not seduced(Vector(900, 0, 0)), "one strip fails against a closing target")
+	check(not seduced(Vector(0, ACE.ChaffNotchMinSpeed - 100, 0)), "or a slow one")
+	check(seduced(Vector(0, 900, 0)), "one strip is enough against a beaming target")
+	check(not seduced(Vector(600, 600, 0)), "a diagonal is not beaming")
+end)
+
 suite("emitters", function()
 	base = Vector(-4000, 0, 1500)
 	local a, b = spawn("ace_trackingradar", base), spawn("ace_trackingradar", base + Vector(0, 300, 0))
