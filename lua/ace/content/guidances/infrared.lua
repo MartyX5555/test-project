@@ -73,7 +73,13 @@ function Guidance:CheckTarget(missile)
 
 	-- With a lock, the best thing seen takes it over at once
 	if IsValid(self.Target) then
-		if IsValid(cand) then self.Target = cand end
+		if IsValid(cand) then
+			self.Target = cand
+			self.LostTime = 0
+		else
+			ACE.GuidanceLib.HoldLock(self, missile, dt)
+		end
+
 		return
 	end
 

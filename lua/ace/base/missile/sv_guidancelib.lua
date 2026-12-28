@@ -69,6 +69,7 @@ function Lib.StartSeeker(self)
 	self.LastSeekTime = nil
 	self.PendingTarget = nil
 	self.LockProgress = 0
+	self.LostTime = 0
 	self.LastTrackTime = nil
 	self.LastTargetPos = nil
 end
@@ -77,6 +78,7 @@ function Lib.DropLock(self)
 	self.Target = nil
 	self.PendingTarget = nil
 	self.LockProgress = 0
+	self.LostTime = 0
 	self.LastTargetPos = nil
 	self.LastTrackTime = nil
 end
@@ -215,6 +217,38 @@ function Lib.HeatSources(self, missile)
 	return WhitelistEnts
 end
 
+-- Heat the seeker reads from an entity, or nil for what it cannot track
+function Lib.HeatOf(self, ent, dist)
+	if ent.Heat then return self.SeekSensitivity * ent.Heat end
+
+	-- Otherwise friction heat, skipping immovable physics props
+	local phys = ent:GetPhysicsObject()
+	if IsValid(phys) and not phys:IsMoveable() then return end
+
+	return ACE.InfraredHeatFromProp(self, ent, dist)
+end
+
+--[[
+	For a locked seeker that sees nothing new. Drops the lock once the target has been out of sight,
+	or too cold, for ACE.MissileLockLossTime. dt is the time since the seeker last looked.
+]]--
+function Lib.HoldLock(self, missile, dt)
+	local target = self.Target
+	local from, to = missile:GetPos(), target:GetPos()
+	local heat = Lib.HeatOf(self, target, math.max(from:Distance(to), 1))
+
+	if heat and heat > ACE.AmbientTemp + self.HeatAboveAmbient and Lib.HasWorldLOS(from, to) then
+		self.LostTime = 0
+		return
+	end
+
+	self.LostTime = (self.LostTime or 0) + dt
+
+	if self.LostTime >= ACE.MissileLockLossTime then
+		Lib.DropLock(self)
+	end
+end
+
 --[[
 	The entity or flare cloud an infrared seeker prefers among found, and its score (NULL if none).
 	Heat is read with self.SeekSensitivity against self.HeatAboveAmbient, clouds are discounted
@@ -249,18 +283,8 @@ function Lib.BestHeatTarget(self, missile, found)
 		local entpos = classifyent:WorldSpaceCenter()
 		local difpos = entpos - missilePos
 		local dist = difpos:Length()
-		local heat
-
-		-- If the target is a heat emitter, track its heat
-		if classifyent.Heat then
-			heat = self.SeekSensitivity * classifyent.Heat
-		else
-			-- Otherwise track friction heat, skipping immovable physics props
-			local physEnt = classifyent:GetPhysicsObject()
-			if IsValid(physEnt) and not physEnt:IsMoveable() then continue end
-
-			heat = ACE.InfraredHeatFromProp(self, classifyent, dist)
-		end
+		local heat = Lib.HeatOf(self, classifyent, dist)
+		if not heat then continue end
 
 		-- Skip if not hotter than AmbientTemp in deg C
 		if heat <= heatThreshold then continue end

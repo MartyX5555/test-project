@@ -117,6 +117,7 @@ ACE.PDensity              = 1.6							-- Gun propellant density (Real powders go
 ACE.PhysMaxVel            = 8000
 ACE.MissileInRackTimeout  = 10							-- Max seconds a missile or inert bomb can stay in FlightInRack before safe dismount
 ACE.MissileIOGDuration    = 2.5							-- Seconds of inertial guidance after temporary lock loss before ballistic flight
+ACE.MissileLockLossTime   = 1							-- Seconds a locked heat seeker keeps a target it can no longer see
 ACE.MissileTrackGateMul   = 0.35						-- Fraction of seeker FOV used for tracking gate once locked
 ACE.MissileSeekerRailInterval = 0.1						-- Seconds between rail-mounted seeker polls
 ACE.MissileLockTime       = 0.8							-- Seconds required to acquire a full seeker lock

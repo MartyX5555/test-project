@@ -81,7 +81,13 @@ function Guidance:CheckTarget(missile)
 	local dt = ACE.GuidanceLib.SeekElapsed(self)
 
 	if IsValid(self.Target) then
-		if IsValid(cand) then self.Target = cand end
+		if IsValid(cand) then
+			self.Target = cand
+			self.LostTime = 0
+		else
+			ACE.GuidanceLib.HoldLock(self, missile, dt)
+		end
+
 		return
 	end
 

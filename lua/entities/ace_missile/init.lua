@@ -216,10 +216,14 @@ local function UpdateGuidance(Missile, Pos, Dir, Speed, DeltaTime)
 		Missile.IOGTargetPos = nil
 
 	elseif Missile.CanTrack and Missile.LastTargetPos then
-		if CurTime() <= (Missile.IOGEndTime or 0) then
-			Missile.LastTargetPos = Missile.LastTargetPos + (Missile.TargetVelocity or vector_origin) * DeltaTime
-			Missile.IOGTargetPos = Missile.LastTargetPos
-			TargetPos = Missile.LastTargetPos
+		local predicted = Missile.LastTargetPos + (Missile.TargetVelocity or vector_origin) * DeltaTime
+		local viewCone = Missile.Guidance.ViewCone
+
+		-- The estimate is only followed while the seeker could be looking at it
+		if CurTime() <= (Missile.IOGEndTime or 0) and (not viewCone or ACE.GuidanceLib.AngleBetween(Dir, (predicted - Pos):GetNormalized()) <= viewCone) then
+			Missile.LastTargetPos = predicted
+			Missile.IOGTargetPos = predicted
+			TargetPos = predicted
 		else
 			Missile.LastTargetPos = nil
 			Missile.IOGTargetPos = nil

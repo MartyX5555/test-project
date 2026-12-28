@@ -138,6 +138,11 @@ suite("gate_irccm_iog", function()
 	g.IOGEndTime = CurTime() - 1
 	g:PerformFlight(0.1)
 	check(not g.IOGTargetPos and not g.LastTargetPos, "iog expires")
+	g.Guidance.ViewCone = 30
+	g.CurPos, g.CurDir, g.LastVel = base + Vector(0, 0, 400), Vector(1, 0, 0), Vector(10, 0, 0)
+	g.LastTargetPos, g.IOGEndTime = base + Vector(0, 2000, 400), CurTime() + 1
+	g:PerformFlight(0.1)
+	check(not g.IOGTargetPos and not g.LastTargetPos, "iog stops outside the view cone")
 end)
 
 suite("radar_sarh_arh_rwr", function()
@@ -447,6 +452,28 @@ suite("irccm_flares", function()
 	check(lock() == target, "a weak flare does not beat a hot target")
 	list[2] = flare(around(3000, 2), 9000)
 	check(lock():GetClass() == "ace_flare", "a single strong flare can")
+end)
+
+suite("lock_loss", function()
+	base = Vector(-4000, -4000, 1500)
+	local m = missile("AIM-9 AAM")
+	local ir = table.Copy(ACE.Guidance.Infrared)
+	ir:Init()
+	ir:Configure(m)
+	local target = hotProp(around(3000, 0), 500)
+	ir.Target = target
+	ACE.GuidanceLib.HoldLock(ir, m, 5)
+	check(ir.Target == target, "a visible hot target is kept")
+	target.Heat = 0
+	ACE.GuidanceLib.HoldLock(ir, m, ACE.MissileLockLossTime / 2)
+	check(ir.Target == target, "kept for a moment once cold")
+	ACE.GuidanceLib.HoldLock(ir, m, ACE.MissileLockLossTime / 2)
+	check(not IsValid(ir.Target), "then dropped")
+	target.Heat = 500
+	ir.Target = target
+	target:SetPos(Vector(base.x, base.y, -12900))
+	ACE.GuidanceLib.HoldLock(ir, m, ACE.MissileLockLossTime)
+	check(not IsValid(ir.Target), "dropped when the world hides it")
 end)
 
 suite("review_fixes", function()
