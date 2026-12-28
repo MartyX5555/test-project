@@ -12,6 +12,20 @@ function ENT:Initialize()
 	BaseClass.Initialize(self)
 end
 
+-- 0 when released, 1 once fully spread
+local function Spread(self)
+	return math.Clamp((CurTime() - self.SpawnTime) / ACE.ChaffBloomTime, 0, 1)
+end
+
+function ENT:GetCloudRadius()
+	return Lerp(Spread(self), ACE.ChaffStartRadius, ACE.ChaffEndRadius)
+end
+
+-- The strips reflect less the further apart they drift
+function ENT:GetRadarSignature()
+	return self.RadarSig * Lerp(Spread(self), 1, ACE.ChaffEndSignature)
+end
+
 function ENT:Think()
 	if self:WaterLevel() == 3 then
 		self.RadarSig = 0

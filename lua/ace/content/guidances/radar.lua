@@ -13,41 +13,62 @@ Guidance.MinimumDistance = 393.7 -- Minimum distance for a target to be consider
 --Currently acquired target.
 --Guidance.Target = nil
 
--- Groups nearby chaff and returns the strongest cloud inside the seek gate with its score
+-- True when any strip of the cloud reaches into the gate
+local function CloudInGate(cloud, missilePos, refDir, sine, cosine)
+	for _, strip in ipairs(cloud.ents) do
+		if util.IsSphereIntersectingCone(strip:WorldSpaceCenter(), strip:GetCloudRadius(), missilePos, refDir, sine, cosine) then return true end
+	end
+
+	return false
+end
+
+-- The strip closest to the middle of the cloud, which is what the missile flies at
+local function CentralStrip(cloud)
+	local best, bestDistSqr = nil, math.huge
+
+	for _, strip in ipairs(cloud.ents) do
+		local distSqr = strip:WorldSpaceCenter():DistToSqr(cloud.pos)
+
+		if distSqr < bestDistSqr then
+			best, bestDistSqr = strip, distSqr
+		end
+	end
+
+	return best
+end
+
+-- Returns the chaff cloud that reads strongest in the seek gate, as one of its strips, with its score
 local function FindBestChaff(self, missile, missilePos, refDir, effSeekCone)
 	if self.IRCCM >= 1 then return nil, 0 end
 
 	local Lib = ACE.GuidanceLib
 	local forward = missile:GetForward()
-	local now = CurTime()
-	local chaff = {}
+	local sine, cosine = math.sin(math.rad(effSeekCone)), math.cos(math.rad(effSeekCone))
+	local strips = {}
 
 	for ent in pairs(ACE.GlobalEntities) do
-		if IsValid(ent) and ent.IsChaff then chaff[#chaff + 1] = ent end
+		if IsValid(ent) and ent.IsChaff then strips[#strips + 1] = ent end
 	end
-
-	-- A cloud weighs its radar signature, which fades over each strip's life
-	local clusters = Lib.Cluster(chaff, ACE.FlareClusterRadius, function(ent)
-		return ent.RadarSig * math.max(1 - (now - ent.SpawnTime) / ent.Life, 0)
-	end)
 
 	local bestEnt, bestScore = nil, 0
 
-	for _, cluster in ipairs(clusters) do
-		local scaled = cluster.weight * (1 - self.IRCCM)
+	for _, cloud in ipairs(Lib.ChaffClouds(strips)) do
+		local scaled = cloud.sig * (1 - self.IRCCM)
 		if scaled < ACE.ChaffMinSignature then continue end
 
-		local dir = (cluster.pos - missilePos):GetNormalized()
+		local offset = cloud.pos - missilePos
+		local dir = offset:GetNormalized()
 		if Lib.AngleBetween(forward, dir) > self.ViewCone then continue end
 
-		local gateAng = Lib.AngleBetween(refDir, dir)
-		if gateAng > effSeekCone then continue end
+		if not CloudInGate(cloud, missilePos, refDir, sine, cosine) then continue end
+		if util.TraceLine({ start = missilePos, endpos = cloud.pos, mask = MASK_SOLID_BRUSHONLY }).Hit then continue end
 
-		if util.TraceLine({ start = missilePos, endpos = cluster.pos, mask = MASK_SOLID_BRUSHONLY }).Hit then continue end
+		-- A wide cloud still counts for something with its centre outside the gate
+		local angRadius = math.deg(math.asin(math.min(cloud.radius / math.max(offset:Length(), 1), 1)))
+		local score = scaled * Lib.GateAlignment(Lib.AngleBetween(refDir, dir), effSeekCone + angRadius)
 
-		local score = scaled * Lib.GateAlignment(gateAng, effSeekCone)
 		if score > bestScore then
-			bestEnt, bestScore = cluster.ents[1], score
+			bestEnt, bestScore = CentralStrip(cloud), score
 		end
 	end
 

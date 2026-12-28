@@ -146,6 +146,47 @@ function Lib.TrackTarget(self, missile, targetPos, knownVel)
 end
 
 --[[
+	Joins chaff strips into clouds, closest first. Clouds join when their centres are within
+	ACE.ChaffMergeDistance, so wide strips that only touch at the edges stay apart.
+	Each cloud has pos (weighted by signature), sig (the sum), radius (of its widest strip) and ents.
+]]--
+function Lib.ChaffClouds(strips)
+	local clouds = {}
+
+	for _, ent in ipairs(strips) do
+		local sig = ent:GetRadarSignature()
+
+		if sig > 0 then
+			clouds[#clouds + 1] = { pos = ent:WorldSpaceCenter(), sig = sig, radius = ent:GetCloudRadius(), ents = { ent } }
+		end
+	end
+
+	while true do
+		local bestA, bestB, bestDist = nil, nil, math.huge
+
+		for a = 1, #clouds do
+			for b = a + 1, #clouds do
+				local dist = clouds[a].pos:Distance(clouds[b].pos)
+
+				if dist < bestDist and dist <= ACE.ChaffMergeDistance then
+					bestA, bestB, bestDist = a, b, dist
+				end
+			end
+		end
+
+		if not bestA then return clouds end
+
+		local cloud, other = clouds[bestA], table.remove(clouds, bestB)
+		local total = cloud.sig + other.sig
+
+		cloud.pos = (cloud.pos * cloud.sig + other.pos * other.sig) / total
+		cloud.sig = total
+		cloud.radius = math.max(cloud.radius, other.radius)
+		table.Add(cloud.ents, other.ents)
+	end
+end
+
+--[[
 	Groups entities that sit within radius of each other, such as a cloud of countermeasures.
 	weigh returns how much an entity counts; those at zero or below are left out.
 	Each cloud has pos (weighted centre), weight and ents, the first being the one that started it.

@@ -257,6 +257,36 @@ suite("chaff", function()
 	check(seduce(0.7) == target, "aged chaff loses")
 end)
 
+suite("chaff_cloud", function()
+	base = Vector(4000, 4000, 6000) -- clear of the other suites
+	local function chaff(pos, sig, age)
+		local c = ents.Create("ace_chaff")
+		c.Life, c.RadarSig = 10, sig
+		c:SetPos(pos)
+		c:Spawn()
+		c:GetPhysicsObject():EnableMotion(false)
+		c.SpawnTime = CurTime() - (age or 0)
+		made[#made + 1] = c
+		return c
+	end
+	local Lib = ACE.GuidanceLib
+	local fresh = chaff(base, 2)
+	check(math.abs(fresh:GetCloudRadius() - 50) < 1 and math.abs(fresh:GetRadarSignature() - 2) < 0.02, "released small and strong")
+	local old = chaff(base, 2, ACE.ChaffBloomTime)
+	check(math.abs(old:GetCloudRadius() - 400) < 1 and math.abs(old:GetRadarSignature() - 0.6) < 0.01, "spread wide and weak")
+
+	local function pair(dist, age) return #Lib.ChaffClouds({ chaff(base, 1, age), chaff(base + Vector(dist, 0, 0), 1, age) }) end
+	check(pair(180) == 1 and pair(220) == 2, "fresh strips of a burst join")
+	check(pair(180, 3) == 1 and pair(300, 3) == 2, "spread strips that barely touch stay apart")
+	local cloud = Lib.ChaffClouds({ chaff(base, 1), chaff(base + Vector(20, 0, 0), 3) })[1]
+	check(math.abs(cloud.sig - 4) < 0.05 and math.abs(cloud.pos.x - base.x - 15) < 1, "signature adds, centre leans to the stronger")
+
+	local axis = Vector(1, 0, 0)
+	local sine, cosine = math.sin(math.rad(4.5)), math.cos(math.rad(4.5))
+	local function touches(side, radius) return util.IsSphereIntersectingCone(base + Vector(5000, side, 0), radius, base, axis, sine, cosine) end
+	check(touches(600, 400) and not touches(600, 50), "a wide cloud reaches into the gate")
+end)
+
 
 suite("emitters", function()
 	base = Vector(-4000, 0, 1500)
