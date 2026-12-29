@@ -199,7 +199,9 @@ end
 --===========================================================================================
 ----- Flight State Modules (RealFlight helpers + FlightInRack)
 --===========================================================================================
-local function UpdateGuidance(Missile, Pos, Dir, Speed, DeltaTime)
+-- Where the missile should fly to this step: the seeker's position, or the inertial estimate once it
+-- loses it. Returns nil while the track delay runs or with nothing to follow, plus the seeker's view cone
+local function UpdateTargetEstimate(Missile, Pos, Dir, DeltaTime)
 	local Guidance = Missile.Guidance:GetGuidance(Missile)
 
 	-- The weapon's guidance delay, or the rack's if longer, counted from launch
@@ -230,69 +232,88 @@ local function UpdateGuidance(Missile, Pos, Dir, Speed, DeltaTime)
 		end
 	end
 
-	if TargetPos then
-		local missileInac = Missile.guidanceInac
-		local Dist = Pos:Distance(TargetPos)
-		TargetPos = TargetPos + Vector(0, 0, Missile.Gravity * Dist / 100000) + Vector(math.random(-missileInac, missileInac), math.random(-missileInac, missileInac), math.random(-missileInac, missileInac))
+	return TargetPos, Guidance.ViewCone
+end
 
-		local LOS = (TargetPos - Pos):GetNormalized()
-		local LastLOS = Missile.LastLOS
-		local NewDir = Dir
-		local DirDiff = 0
+-- Turns the nose towards the target, following how the line of sight moves
+local function SteerToTarget(Missile, Pos, Dir, Speed, DeltaTime, TargetPos, ViewCone)
+	local missileInac = Missile.guidanceInac
+	local Dist = Pos:Distance(TargetPos)
+	TargetPos = TargetPos + Vector(0, 0, Missile.Gravity * Dist / 100000) + Vector(math.random(-missileInac, missileInac), math.random(-missileInac, missileInac), math.random(-missileInac, missileInac))
 
-		if LastLOS then
-			local Agility = Missile.Agility
-			local SpeedMul = math.min((Speed / DeltaTime / Missile.MinimumSpeed) ^ 3, 1)
+	local LOS = (TargetPos - Pos):GetNormalized()
+	local LastLOS = Missile.LastLOS
+	local NewDir = Dir
+	local DirDiff = 0
 
-			local LOSDiff = math.deg(math.acos(math.Clamp(LastLOS:Dot(LOS), -1, 1))) * 20
-			local MaxTurn = Agility * SpeedMul * 5
+	if LastLOS then
+		local Agility = Missile.Agility
+		local SpeedMul = math.min((Speed / DeltaTime / Missile.MinimumSpeed) ^ 3, 1)
 
-			if LOSDiff > 0.01 and MaxTurn > 0.1 then
-				local LOSNormal = LastLOS:Cross(LOS):GetNormalized()
-				local Ang = NewDir:Angle()
-				Ang:RotateAroundAxis(LOSNormal, math.min(LOSDiff, MaxTurn))
-				NewDir = Ang:Forward()
-			end
+		local LOSDiff = math.deg(math.acos(math.Clamp(LastLOS:Dot(LOS), -1, 1))) * 20
+		local MaxTurn = Agility * SpeedMul * 5
 
-			DirDiff = math.deg(math.acos(math.Clamp(NewDir:Dot(LOS), -1, 1)))
-			if DirDiff > 0.01 then
-				local DirNormal = NewDir:Cross(LOS):GetNormalized()
-				local TurnAng = math.min(DirDiff, MaxTurn) / 10
-				local Ang = NewDir:Angle()
-				Ang:RotateAroundAxis(DirNormal, TurnAng)
-				NewDir = Ang:Forward()
-				DirDiff = DirDiff - TurnAng
-			end
+		if LOSDiff > 0.01 and MaxTurn > 0.1 then
+			local LOSNormal = LastLOS:Cross(LOS):GetNormalized()
+			local Ang = NewDir:Angle()
+			Ang:RotateAroundAxis(LOSNormal, math.min(LOSDiff, MaxTurn))
+			NewDir = Ang:Forward()
 		end
 
-		-- FOV check
-		if not Guidance.ViewCone or DirDiff <= Guidance.ViewCone then
-			Dir = NewDir
+		DirDiff = math.deg(math.acos(math.Clamp(NewDir:Dot(LOS), -1, 1)))
+		if DirDiff > 0.01 then
+			local DirNormal = NewDir:Cross(LOS):GetNormalized()
+			local TurnAng = math.min(DirDiff, MaxTurn) / 10
+			local Ang = NewDir:Angle()
+			Ang:RotateAroundAxis(DirNormal, TurnAng)
+			NewDir = Ang:Forward()
+			DirDiff = DirDiff - TurnAng
 		end
-		Missile.LastLOS = LOS
-	else
-		local DirAng = Dir:Angle()
-		local VelNorm = Missile.LastVel / Speed
-		local AimDiff = Dir - VelNorm
-		local DiffLength = AimDiff:Length()
+	end
 
-		if DiffLength >= 0.001 and DiffLength < 1.95 and CurTime() > Missile.GhostPeriod then
-			local Torque = DiffLength * Missile.TorqueMul * Speed * Missile.RotMultipler
-			local AngVelDiff = Torque / Missile.Inertia * DeltaTime
-			local DiffAxis = AimDiff:Cross(Dir):GetNormalized()
+	Missile.LastLOS = LOS
 
-			Missile.RotAxis = Missile.RotAxis + DiffAxis * AngVelDiff
-		end
-
-		Missile.RotAxis = Missile.RotAxis * 0.99
-
-		DirAng:RotateAroundAxis(Missile.RotAxis, Missile.RotAxis:Length())
-		Dir = DirAng:Forward()
-
-		Missile.LastLOS = nil
+	-- FOV check
+	if not ViewCone or DirDiff <= ViewCone then
+		return NewDir
 	end
 
 	return Dir
+end
+
+-- Without a target the nose swings towards the velocity, like a weathervane
+local function Weathervane(Missile, Dir, Speed, DeltaTime)
+	local DirAng = Dir:Angle()
+	local VelNorm = Missile.LastVel / Speed
+	local AimDiff = Dir - VelNorm
+	local DiffLength = AimDiff:Length()
+
+	if DiffLength >= 0.001 and DiffLength < 1.95 and CurTime() > Missile.GhostPeriod then
+		local Torque = DiffLength * Missile.TorqueMul * Speed * Missile.RotMultipler
+		local AngVelDiff = Torque / Missile.Inertia * DeltaTime
+		local DiffAxis = AimDiff:Cross(Dir):GetNormalized()
+
+		Missile.RotAxis = Missile.RotAxis + DiffAxis * AngVelDiff
+	end
+
+	Missile.RotAxis = Missile.RotAxis * 0.99
+
+	DirAng:RotateAroundAxis(Missile.RotAxis, Missile.RotAxis:Length())
+	Dir = DirAng:Forward()
+
+	Missile.LastLOS = nil
+
+	return Dir
+end
+
+local function UpdateGuidance(Missile, Pos, Dir, Speed, DeltaTime)
+	local TargetPos, ViewCone = UpdateTargetEstimate(Missile, Pos, Dir, DeltaTime)
+
+	if TargetPos then
+		return SteerToTarget(Missile, Pos, Dir, Speed, DeltaTime, TargetPos, ViewCone)
+	end
+
+	return Weathervane(Missile, Dir, Speed, DeltaTime)
 end
 
 local function UpdateMotorState(Missile, Time)
