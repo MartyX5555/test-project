@@ -208,7 +208,7 @@ ACE.RegisterWeapon("Ataka ASM", { --id
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
 		flight = {
-			turnrate           = 3,
+			turnrate           = 9,
 			finefficiency      = 0.65,
 			thrusterturnrate   = 4,
 			thrust             = 95,

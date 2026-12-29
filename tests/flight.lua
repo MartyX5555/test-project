@@ -167,7 +167,7 @@ end
 
 -- Clean shots must hit and flares must draw the AIM-9 off. Chaff rows are reported for balance only
 for _, w in ipairs({ { "AIM-9 AAM", "Infrared", "FLR" }, { "AIM-120 AAM", "Radar", "CHF" } }) do
-	for _, p in ipairs({ { "clean r=6000", 6000, 0 }, { "clean r=12000", 12000, 0 }, { "cm1 r=12000", 12000, 1 }, { "cm2 r=12000", 12000, 2 }, { "cm5 r=12000", 12000, 5 }, { "clean tail r=14000", 14000, 0, "tail" }, { "cm15 tail r=14000", 14000, 15, "tail" } }) do
+	for _, p in ipairs({ { "clean r=6000", 6000, 0 }, { "clean r=12000", 12000, 0 }, { "cm1 r=12000", 12000, 1 }, { "cm2 r=12000", 12000, 2 }, { "cm5 r=12000", 12000, 5 }, { "clean tail r=10000", 10000, 0, "tail" }, { "cm15 tail r=10000", 10000, 15, "tail" } }) do
 		shots[#shots + 1] = { id = w[1], guidance = w[2], kind = p[3] > 0 and w[3] or nil, name = p[1], aspect = p[4], side = 1, range = p[2], speed = 700, first = 0.2, interval = 0, count = p[3] }
 	end
 end

@@ -7,7 +7,7 @@ Guidance.desc = "This guidance package flies along the line the launcher is faci
 -- Callback values
 Guidance.ViewCone = 30
 Guidance.ComputerRange = 90000 -- How far from the launcher an optical computer can be
-Guidance.LeadDistance = 1378 -- The missile aims this far ahead of itself along the beam, ~35m
+Guidance.LeadDistance = 300 -- The missile aims this far ahead of itself along the beam, ~8m. Longer lags a moving beam
 
 function Guidance:Init()
 end

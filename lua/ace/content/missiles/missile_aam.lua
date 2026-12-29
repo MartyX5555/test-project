@@ -99,7 +99,7 @@ ACE.RegisterWeapon("AIM-120 AAM", {							-- id
 		-- ACE dev flight model (m/s, seconds, degrees)
 		flight = {
 			turnrate           = 15,
-			finefficiency      = 0.15,
+			finefficiency      = 0.225,
 			thrusterturnrate   = 0,
 			thrust             = 70,
 			burntime           = 10,
@@ -163,7 +163,7 @@ ACE.RegisterWeapon("AIM-54 AAM", {							-- id
 		-- ACE dev flight model (m/s, seconds, degrees)
 		flight = {
 			turnrate           = 15,
-			finefficiency      = 0.4,
+			finefficiency      = 0.6,
 			thrusterturnrate   = 6.5,
 			thrust             = 45,
 			burntime           = 15,
