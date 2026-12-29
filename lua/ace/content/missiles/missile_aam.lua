@@ -106,6 +106,22 @@ ACE.RegisterWeapon("AIM-120 AAM", {							-- id
 	rotmult          = 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 15,
+			finefficiency      = 0.15,
+			thrusterturnrate   = 0,
+			thrust             = 70,
+			burntime           = 10,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 350,
+			boostertime        = 0.1,
+			boostdelay         = 0,
+			fusetime           = 19,
+			dragcoef           = 0.00001,
+			predictiondelay    = 0.35,
+		},
 		model             = "models/missiles/aim120c.mdl",
 		rackmdl           = "models/missiles/aim120c.mdl",
 		maxlength         = 370,

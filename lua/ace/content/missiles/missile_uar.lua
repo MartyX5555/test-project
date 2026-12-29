@@ -33,6 +33,22 @@ ACE.RegisterWeapon("SPG-9 ASR", { --id
 	modeldiameter    = 5,
 
 	round	= {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 7,
+			finefficiency      = 0.2,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 25,
+			startdelay         = 0,
+			launchkick         = 150,
+			boostacceleration  = 150,
+			boostertime        = 1.8,
+			boostdelay         = 0,
+			fusetime           = 60,
+			dragcoef           = 0.0015,
+			predictiondelay    = 0.25,
+		},
 		model             = "models/missiles/glatgm/9m112f.mdl",
 		rackmdl           = "models/munitions/round_100mm_mortar_shot.mdl",
 		maxlength         = 100,
@@ -79,6 +95,22 @@ ACE.RegisterWeapon("RS82 ASR", { --id
 	bodydiameter     = 4.8, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
 	round	= {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 7,
+			finefficiency      = 0.2,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 25,
+			startdelay         = 0,
+			launchkick         = 40,
+			boostacceleration  = 30,
+			boostertime        = 1.1,
+			boostdelay         = 0,
+			fusetime           = 60,
+			dragcoef           = 0.002,
+			predictiondelay    = 0.25,
+		},
 		model             = "models/missiles/rs82.mdl",
 		rackmdl           = "models/missiles/rs82.mdl",
 		maxlength         = 50,
@@ -126,6 +158,22 @@ ACE.RegisterWeapon("Zuni ASR", { --id
 
 	round	=
 	{
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 7,
+			finefficiency      = 0.2,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 25,
+			startdelay         = 0,
+			launchkick         = 20,
+			boostacceleration  = 180,
+			boostertime        = 1.8,
+			boostdelay         = 0,
+			fusetime           = 60,
+			dragcoef           = 0.0025,
+			predictiondelay    = 0.25,
+		},
 		model             = "models/ghosteh/zuni.mdl",
 		rackmdl           = "models/ghosteh/zuni_folded.mdl",
 		maxlength         = 200,
@@ -170,6 +218,22 @@ ACE.RegisterWeapon("HVAR ASR", { --id
 	bodydiameter     = 7, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
 	round	= {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 7,
+			finefficiency      = 0.2,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 25,
+			startdelay         = 0,
+			launchkick         = 80,
+			boostacceleration  = 80,
+			boostertime        = 1.1,
+			boostdelay         = 0,
+			fusetime           = 60,
+			dragcoef           = 0.002,
+			predictiondelay    = 0.25,
+		},
 		model             = "models/missiles/hvar.mdl",
 		rackmdl           = "models/missiles/hvar_folded.mdl",
 		maxlength         = 155,
@@ -215,6 +279,22 @@ ACE.RegisterWeapon("S-24 ASR", { --id
 	bodydiameter     = 11, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
 	round	= {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 7,
+			finefficiency      = 0.2,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 25,
+			startdelay         = 0,
+			launchkick         = 45,
+			boostacceleration  = 200,
+			boostertime        = 1.1,
+			boostdelay         = 0,
+			fusetime           = 60,
+			dragcoef           = 0.004,
+			predictiondelay    = 0.25,
+		},
 		model             = "models/missiles/s24.mdl",
 		rackmdl           = "models/missiles/s24.mdl",
 		maxlength         = 100,

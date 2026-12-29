@@ -35,6 +35,22 @@ ACE.RegisterWeapon("WalleyeGBU", {						-- id
 	modeldiameter	= 30,					-- in cm
 	bodydiameter     = 18.5, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 40,
+			finefficiency      = 0.5,
+			thrusterturnrate   = 10,
+			thrust             = 0,
+			burntime           = 0,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.001,
+			predictiondelay    = 0.5,
+		},
 		model		= "models/bombs/gbu/agm62.mdl",
 		rackmdl		= "models/bombs/gbu/agm62.mdl",
 		maxlength	= 600,							-- real length is 3.45m, filler should be about 374kg
@@ -83,6 +99,22 @@ ACE.RegisterWeapon("227kgGBU", {						-- id
 	bodydiameter     = 12.5, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 50,
+			finefficiency      = 0.65,
+			thrusterturnrate   = 10,
+			thrust             = 0,
+			burntime           = 0,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.00075,
+			predictiondelay    = 0.5,
+		},
 		model		= "models/bombs/gbu/gbu12_fold.mdl",
 		rackmdl		= "models/bombs/gbu/gbu12.mdl",
 		maxlength	= 136,
@@ -130,6 +162,22 @@ ACE.RegisterWeapon("454kgGBU", {						-- id
 	bodydiameter     = 13.8, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 50,
+			finefficiency      = 0.65,
+			thrusterturnrate   = 10,
+			thrust             = 0,
+			burntime           = 0,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.00075,
+			predictiondelay    = 0.5,
+		},
 		model		= "models/bombs/gbu/gbu16_fold.mdl",
 		rackmdl		= "models/bombs/gbu/gbu16.mdl",
 		maxlength	= 272,
@@ -175,6 +223,22 @@ ACE.RegisterWeapon("909kgGBU", {						-- id
 	rofmod			= 2,
 	modeldiameter	= 20,					-- in cm
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 50,
+			finefficiency      = 0.65,
+			thrusterturnrate   = 10,
+			thrust             = 0,
+			burntime           = 0,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.00075,
+			predictiondelay    = 0.5,
+		},
 		model		= "models/bombs/gbu/gbu10_fold.mdl",
 		rackmdl		= "models/bombs/gbu/gbu10.mdl",
 		maxlength	= 545,

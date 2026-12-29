@@ -75,7 +75,7 @@ function Guidance:GetGuidance(missile)
 		return {}
 	else
 		self.TargetPos = targetPos
-		return {TargetPos = targetPos, ViewCone = self.ViewCone}
+		return {TargetPos = ACE.GuidanceLib.LeadTarget(self, missile, targetPos), ViewCone = self.ViewCone}
 	end
 
 end

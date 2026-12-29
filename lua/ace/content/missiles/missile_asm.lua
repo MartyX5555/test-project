@@ -33,6 +33,22 @@ ACE.RegisterWeapon("AGM-114 ASM", {						--id
 	year             = 1984,
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 5,
+			finefficiency      = 0.4,
+			thrusterturnrate   = 7,
+			thrust             = 70,
+			burntime           = 3.55,
+			startdelay         = 0,
+			launchkick         = 20,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.0005,
+			predictiondelay    = 0,
+		},
 		model             = "models/missiles/agm_114.mdl",
 		rackmdl           = "models/missiles/agm_114.mdl",
 		maxlength         = 150,
@@ -86,6 +102,22 @@ ACE.RegisterWeapon("AGM-45 ASM", {						-- id
 	rofmod           = 0.6,
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 30,
+			finefficiency      = 0.4,
+			thrusterturnrate   = 0,
+			thrust             = 100,
+			burntime           = 10,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 19,
+			dragcoef           = 0.005,
+			predictiondelay    = 0.25,
+		},
 		model             = "models/missiles/arend/aim7f.mdl",
 		rackmdl           = "models/missiles/arend/aim7f.mdl",
 		maxlength         = 150,
@@ -141,6 +173,22 @@ ACE.RegisterWeapon("AGM-122 ASM", {						-- id
 	rotmult          = 0.25,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 320,
+			finefficiency      = 0.75,
+			thrusterturnrate   = 20,
+			thrust             = 40,
+			burntime           = 1.5,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 300,
+			boostertime        = 0.45,
+			boostdelay         = 0,
+			fusetime           = 19,
+			dragcoef           = 0.0005,
+			predictiondelay    = 0.5,
+		},
 		model             = "models/missiles/aim9m.mdl",
 		rackmdl           = "models/missiles/aim9m.mdl",
 		maxlength         = 140,
@@ -194,6 +242,22 @@ ACE.RegisterWeapon("AGM-65 ASM", {						-- id
 	bodydiameter     = 15.4, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 	rofmod           = 0.3,
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 100,
+			finefficiency      = 0.65,
+			thrusterturnrate   = 0,
+			thrust             = 50,
+			burntime           = 15,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 19,
+			dragcoef           = 0.0025,
+			predictiondelay    = 0.25,
+		},
 		model             = "models/missiles/arend/agm65d.mdl",
 		rackmdl           = "models/missiles/arend/agm65d.mdl",
 		maxlength         = 220,

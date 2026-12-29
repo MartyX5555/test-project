@@ -35,6 +35,22 @@ ACE.RegisterWeapon("Type 63 RA", {							-- id
 	maxrottq         = 2000, -- Max torque applied to the missile when its rotating during a unguided flight. Use this if you see your missile doing crazy movements when its out.
 
 	round	=	{
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 0,
+			finefficiency      = 0.35,
+			thrusterturnrate   = 15,
+			thrust             = 0,
+			burntime           = 25,
+			startdelay         = 0,
+			launchkick         = 20,
+			boostacceleration  = 100,
+			boostertime        = 0.5,
+			boostdelay         = 0,
+			fusetime           = 60,
+			dragcoef           = 0.00025,
+			predictiondelay    = 1,
+		},
 		model             = "models/missiles/glatgm/mgm51.mdl",
 		rackmdl           = "models/missiles/glatgm/mgm51.mdl",
 		maxlength         = 200,
@@ -92,6 +108,22 @@ ACE.RegisterWeapon("SAKR-10 RA", {							-- id
 	maxrottq         = 2000, -- Max torque applied to the missile when its rotating during a unguided flight. Use this if you see your missile doing crazy movements when its out.
 
 	round	=	{
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 0,
+			finefficiency      = 0,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 25,
+			startdelay         = 0,
+			launchkick         = 20,
+			boostacceleration  = 60,
+			boostertime        = 1.5,
+			boostdelay         = 0,
+			fusetime           = 60,
+			dragcoef           = 0.00025,
+			predictiondelay    = 1,
+		},
 		model             = "models/missiles/9m31.mdl",
 		rackmdl           = "models/missiles/9m31.mdl",
 		maxlength         = 140,
@@ -149,6 +181,22 @@ ACE.RegisterWeapon("SS-40 RA", {								-- id
 	maxrottq         = 3000, -- Max torque applied to the missile when its rotating during a unguided flight. Use this if you see your missile doing crazy movements when its out.
 
 	round	=	{
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 25,
+			finefficiency      = 0.4,
+			thrusterturnrate   = 3,
+			thrust             = 0,
+			burntime           = 25,
+			startdelay         = 0,
+			launchkick         = 20,
+			boostacceleration  = 30,
+			boostertime        = 5,
+			boostdelay         = 0,
+			fusetime           = 60,
+			dragcoef           = 0.002,
+			predictiondelay    = 0.25,
+		},
 		model             = "models/missiles/aim120.mdl",
 		rackmdl           = "models/missiles/aim120.mdl",
 		maxlength         = 180,
@@ -204,6 +252,22 @@ ACE.RegisterWeapon("RW61 RA", {								-- id
 
 	round	=
 	{
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 0,
+			finefficiency      = 0,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 25,
+			startdelay         = 0,
+			launchkick         = 75,
+			boostacceleration  = 120,
+			boostertime        = 1.5,
+			boostdelay         = 0,
+			fusetime           = 60,
+			dragcoef           = 0.004,
+			predictiondelay    = 1,
+		},
 		model             = "models/missiles/RW61M.mdl",
 		rackmdl           = "models/missiles/RW61M.mdl",
 		maxlength         = 160,

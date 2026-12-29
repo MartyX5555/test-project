@@ -31,6 +31,22 @@ ACE.RegisterWeapon("FIM-92 SAM", {								-- id
 	rotmult          = 0.1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 240,
+			finefficiency      = 0.4,
+			thrusterturnrate   = 0,
+			thrust             = 5,
+			burntime           = 20,
+			startdelay         = 0,
+			launchkick         = 40,
+			boostacceleration  = 200,
+			boostertime        = 0.9,
+			boostdelay         = 0.25,
+			fusetime           = 19,
+			dragcoef           = 0.00015,
+			predictiondelay    = 0.25,
+		},
 		model             = "models/missiles/fim_92.mdl",
 		rackmdl           = "models/missiles/fim_92_folded.mdl",
 		maxlength         = 125,
@@ -86,6 +102,22 @@ ACE.RegisterWeapon("Mistral SAM", {								-- id
 	rotmult          = 0.25,
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 50,
+			finefficiency      = 0.3,
+			thrusterturnrate   = 0,
+			thrust             = 5,
+			burntime           = 20,
+			startdelay         = 0,
+			launchkick         = 60,
+			boostacceleration  = 130,
+			boostertime        = 6,
+			boostdelay         = 0,
+			fusetime           = 19,
+			dragcoef           = 0.0015,
+			predictiondelay    = 0.1,
+		},
 		model             = "models/missiles/fim_92.mdl",
 		rackmdl           = "models/missiles/fim_92_folded.mdl",
 		maxlength         = 130,
@@ -139,6 +171,22 @@ ACE.RegisterWeapon("Strela-1 SAM", {								-- id
 	rotmult          = 1,
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 60,
+			finefficiency      = 0.25,
+			thrusterturnrate   = 0,
+			thrust             = 60,
+			burntime           = 10,
+			startdelay         = 0,
+			launchkick         = 50,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 19,
+			dragcoef           = 0.002,
+			predictiondelay    = 0.25,
+		},
 		model             = "models/missiles/9m31.mdl",
 		rackmdl           = "models/missiles/9m31f.mdl",
 		maxlength         = 190,
@@ -193,6 +241,22 @@ ACE.RegisterWeapon("9M311 SAM", {										-- id
 	rotmult          = 1,
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 13,
+			finefficiency      = 0.3,
+			thrusterturnrate   = 0,
+			thrust             = 5,
+			burntime           = 20,
+			startdelay         = 0,
+			launchkick         = 60,
+			boostacceleration  = 800,
+			boostertime        = 0.35,
+			boostdelay         = 0,
+			fusetime           = 19,
+			dragcoef           = 0.0001,
+			predictiondelay    = 0.1,
+		},
 		model             = "models/missiles/arend/9m311_unfolded.mdl",
 		rackmdl           = "models/missiles/arend/9m311_folded.mdl",
 		maxlength         = 250,

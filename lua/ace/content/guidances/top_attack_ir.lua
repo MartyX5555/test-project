@@ -55,7 +55,8 @@ function Guidance:GetGuidance(missile)
 
 	Lib.TrackTarget(self, missile, targetPos)
 
-	local aimPos = targetPos
+	local leadPos = Lib.LeadTarget(self, missile, targetPos)
+	local aimPos = leadPos
 
 	-- The profile is set by the distance at launch, so a seeker still on the rail aims straight
 	if missile.Launched then
@@ -67,7 +68,7 @@ function Guidance:GetGuidance(missile)
 		end
 
 		if flat > self.DiveDistance then
-			aimPos = targetPos + Vector(0, 0, self.Climb)
+			aimPos = leadPos + Vector(0, 0, self.Climb)
 		end
 	end
 

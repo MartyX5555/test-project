@@ -44,7 +44,7 @@ function Guidance:GetGuidance(missile)
 
 	ACE.GuidanceLib.TrackTarget(self, missile, targetPos)
 
-	return { TargetPos = targetPos, ViewCone = self.ViewCone }
+	return { TargetPos = ACE.GuidanceLib.LeadTarget(self, missile, targetPos), ViewCone = self.ViewCone }
 end
 
 function Guidance:CheckTarget(missile)

@@ -1,6 +1,6 @@
 --[[
 	Missile flight model ported from ArmoredCombatExtended dev. Used by the ordnance that
-	defines round.flight; the rest keeps the old flight in ace_missile.
+	defines round.flight; one without it falls back to the old flight in ace_missile.
 
 	Kept as in dev on purpose, known quirks included, so the two can be compared and fixed one by one.
 	Velocity is in m/s, positions in units, the nose is an Angle.

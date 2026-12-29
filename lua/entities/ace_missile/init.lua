@@ -316,6 +316,14 @@ local function UpdateGuidance(Missile, Pos, Dir, Speed, DeltaTime)
 	return Weathervane(Missile, Dir, Speed, DeltaTime)
 end
 
+-- Share of the full propellant load, which scales the flight model's burn times
+local function ThrustRatio(BulletData, Round)
+	local full = Round.propweight or 0
+	if full <= 0 then return 1 end
+
+	return math.Clamp((BulletData.PropMass or 0) / full, 0, 1)
+end
+
 local function UpdateMotorState(Missile, Time)
 	if Time > Missile.CutoutTime or (Missile:WaterLevel() == 3 and Missile.NotDrownable) then
 		if Missile.Motor ~= 0 then
@@ -692,8 +700,7 @@ function ENT:MotorStart(_, Round, BulletData)
 		local flight = Round.flight
 
 		if flight then
-			local ratio = math.Clamp(BulletData.PropMass / Round.propweight, 0, 1)
-			self.MotorLength = ACE.FlightLib.MotorEndTime(ACE.FlightLib.NewState(flight, angle_zero, vector_origin, 0, ratio, ignitionDelay)) - ignitionDelay
+			self.MotorLength = ACE.FlightLib.MotorEndTime(ACE.FlightLib.NewState(flight, angle_zero, vector_origin, 0, ThrustRatio(BulletData, Round), ignitionDelay)) - ignitionDelay
 			-- Units, only used to leave a rail or a tube
 			self.Motor = (flight.boostertime > 0 and flight.boostacceleration or flight.thrust) * 39.37
 		else
@@ -754,8 +761,7 @@ function ENT:ConfigureFlight()
 	self.FlightState = nil
 
 	if Round.flight then
-		local ratio = math.Clamp(BulletData.PropMass / Round.propweight, 0, 1)
-		self.FlightState = ACE.FlightLib.NewState(Round.flight, self.CurDir:Angle(), vector_origin, CurTime(), ratio, math.max(self.IgnitionDelay or 0, 0))
+		self.FlightState = ACE.FlightLib.NewState(Round.flight, self.CurDir:Angle(), vector_origin, CurTime(), ThrustRatio(BulletData, Round), math.max(self.IgnitionDelay or 0, 0))
 	end
 
 	local Mass = GunData.weight

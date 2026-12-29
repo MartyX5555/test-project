@@ -31,6 +31,22 @@ ACE.RegisterWeapon("BGM-71E ASM", {								-- id
 	rotmult			= 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 25,
+			finefficiency      = 0.35,
+			thrusterturnrate   = 10,
+			thrust             = 90,
+			burntime           = 9,
+			startdelay         = 0,
+			launchkick         = 30,
+			boostacceleration  = 60,
+			boostertime        = 0.5,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.003,
+			predictiondelay    = 0.1,
+		},
 		model			= "models/missiles/bgm_71e.mdl",
 		rackmdl			= "models/missiles/bgm_71e.mdl",
 		maxlength		= 105,
@@ -81,6 +97,22 @@ ACE.RegisterWeapon("9M133 ASM", {									-- id
 	rotmult			= 1.5,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 3,
+			finefficiency      = 0.5,
+			thrusterturnrate   = 15,
+			thrust             = 55,
+			burntime           = 12,
+			startdelay         = 0,
+			launchkick         = 10,
+			boostacceleration  = 300,
+			boostertime        = 0.1,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.0025,
+			predictiondelay    = 0.1,
+		},
 		model			= "models/kali/weapons/kornet/parts/9m133 kornet missile.mdl",  -- shhh, don't look directly at the hacks, the attachments on the proper model are fucked up.
 		rackmdl			= "models/kali/weapons/kornet/parts/9m133 kornet missile.mdl",
 		maxlength		= 105,
@@ -136,6 +168,22 @@ ACE.RegisterWeapon("AT-3 ASM", { --id
 	rotmult			= 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 30,
+			finefficiency      = 0.7,
+			thrusterturnrate   = 60,
+			thrust             = 13,
+			burntime           = 12,
+			startdelay         = 0,
+			launchkick         = 20,
+			boostacceleration  = 70,
+			boostertime        = 0.2,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.002,
+			predictiondelay    = 0.5,
+		},
 		model			= "models/missiles/at3.mdl",
 		rackmdl			= "models/missiles/at3.mdl",
 		maxlength		= 55,
@@ -190,6 +238,22 @@ ACE.RegisterWeapon("Ataka ASM", { --id
 	rotmult			= 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 3,
+			finefficiency      = 0.65,
+			thrusterturnrate   = 4,
+			thrust             = 95,
+			burntime           = 7,
+			startdelay         = 0,
+			launchkick         = 20,
+			boostacceleration  = 130,
+			boostertime        = 0.25,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.001,
+			predictiondelay    = 0.2,
+		},
 		model			= "models/missiles/9m120.mdl",
 		rackmdl			= "models/missiles/9m120.mdl",
 		maxlength		= 105,
@@ -243,6 +307,22 @@ ACE.RegisterWeapon("AT-2 ASM", { --id
 	rotmult			= 1.5,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 55,
+			finefficiency      = 0.6,
+			thrusterturnrate   = 30,
+			thrust             = 15,
+			burntime           = 14,
+			startdelay         = 0,
+			launchkick         = 20,
+			boostacceleration  = 95,
+			boostertime        = 0.2,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.002,
+			predictiondelay    = 0.5,
+		},
 		model			= "models/missiles/at2.mdl",
 		rackmdl			= "models/missiles/at2.mdl",
 		maxlength		= 55,
@@ -295,6 +375,22 @@ ACE.RegisterWeapon("FGM-148 ASM", {
 	rotmult			= 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 320,
+			finefficiency      = 0.45,
+			thrusterturnrate   = 30,
+			thrust             = 20,
+			burntime           = 6,
+			startdelay         = 0,
+			launchkick         = 25,
+			boostacceleration  = 140,
+			boostertime        = 0.1,
+			boostdelay         = 0.45,
+			fusetime           = 20,
+			dragcoef           = 0.0005,
+			predictiondelay    = 1,
+		},
 		model			= "models/mcace/Jevelinemissile.mdl",	-- models/mcace/Jevelinemissile.mdl	--model that will be fired out of tube
 		rackmdl			= "models/mcace/Jevelinemissile.mdl",	-- model when its in tube
 		maxlength		= 110,

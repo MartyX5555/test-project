@@ -33,6 +33,22 @@ ACE.RegisterWeapon("40mmFFAR", { --id
 	modeldiameter	= 2,
 	round	=
 	{
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 15,
+			finefficiency      = 0.2,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 25,
+			startdelay         = 0,
+			launchkick         = 20,
+			boostacceleration  = 200,
+			boostertime        = 1.1,
+			boostdelay         = 0,
+			fusetime           = 60,
+			dragcoef           = 0.003,
+			predictiondelay    = 0.25,
+		},
 		model	= "models/missiles/ffar_40mm.mdl",
 		rackmdl	= "models/missiles/ffar_40mm_closed.mdl",
 		maxlength	= 60,
@@ -78,6 +94,22 @@ ACE.RegisterWeapon("70mmFFAR", { --id
 	modeldiameter	= 3,
 	round	=
 	{
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 15,
+			finefficiency      = 0.2,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 25,
+			startdelay         = 0,
+			launchkick         = 20,
+			boostacceleration  = 160,
+			boostertime        = 1.1,
+			boostdelay         = 0,
+			fusetime           = 60,
+			dragcoef           = 0.002,
+			predictiondelay    = 0.25,
+		},
 		model	= "models/missiles/ffar_70mm.mdl",
 		rackmdl	= "models/missiles/ffar_70mm_closed.mdl",
 		maxlength	= 90,

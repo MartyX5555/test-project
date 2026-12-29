@@ -30,6 +30,22 @@ ACE.RegisterWeapon("50kgBOMB", {						-- id
 	modeldiameter    = 11.15,					-- in cm
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 0,
+			finefficiency      = 0,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 0,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.000015,
+			predictiondelay    = 1.25,
+		},
 		model       = "models/bombs/fab50.mdl",
 		rackmdl     = "models/bombs/fab50.mdl",
 		maxlength   = 62,
@@ -75,6 +91,22 @@ ACE.RegisterWeapon("100kgBOMB", {						-- id
 	modeldiameter    = 13,				-- in cm
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 0,
+			finefficiency      = 0,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 0,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.000025,
+			predictiondelay    = 1.25,
+		},
 		model       = "models/bombs/fab100.mdl",
 		rackmdl     = "models/bombs/fab100.mdl",
 		maxlength   = 125,
@@ -119,6 +151,22 @@ ACE.RegisterWeapon("250kgBOMB", {						-- id
 	modeldiameter    = 15, -- in cm
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 0,
+			finefficiency      = 0,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 0,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.00005,
+			predictiondelay    = 1.25,
+		},
 		model       = "models/bombs/fab250.mdl",
 		rackmdl     = "models/bombs/fab250.mdl",
 		maxlength   = 150,						-- was 115, wtf!
@@ -163,6 +211,22 @@ ACE.RegisterWeapon("500kgBOMB", {						-- id
 	modeldiameter    = 18,				-- in cm
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 0,
+			finefficiency      = 0,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 0,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.000075,
+			predictiondelay    = 1.25,
+		},
 		model       = "models/bombs/fab500.mdl",
 		rackmdl     = "models/bombs/fab500.mdl",
 		maxlength   = 300,
@@ -204,6 +268,22 @@ ACE.RegisterWeapon("1000kgBOMB", {					-- id
 	modeldiameter    = 26,				-- in cm
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 0,
+			finefficiency      = 0,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 0,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.0001,
+			predictiondelay    = 1.25,
+		},
 		model       = "models/bombs/an_m66.mdl",
 		rackmdl     = "models/bombs/an_m66.mdl",
 		maxlength   = 600,
@@ -245,6 +325,22 @@ ACE.RegisterWeapon("100kgGBOMB", {					-- id
 	modeldiameter    = 13,				-- in cm
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 0,
+			finefficiency      = 0.45,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 0,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.0000075,
+			predictiondelay    = 1.25,
+		},
 		model       = "models/missiles/micro.mdl",
 		rackmdl     = "models/missiles/micro.mdl",
 		maxlength   = 125,
@@ -291,6 +387,22 @@ ACE.RegisterWeapon("250kgGBOMB", {					-- id
 	bodydiameter     = 16.5, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 0,
+			finefficiency      = 0.45,
+			thrusterturnrate   = 0,
+			thrust             = 0,
+			burntime           = 0,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 20,
+			dragcoef           = 0.0000075,
+			predictiondelay    = 1.25,
+		},
 		model       = "models/bombs/glide250.mdl",
 		rackmdl     = "models/bombs/glide250.mdl",
 		maxlength   = 150,
