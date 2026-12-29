@@ -225,9 +225,15 @@ function Guidance:CheckTarget(missile)
 	if IsValid(self.Target) then
 		-- A jammed seeker leaves its target for a jammer it can see (home on jam)
 		if ACE.GetJamStrength(missile) > 0 and self.Target:GetClass() ~= "ace_ecm" then
-			local pod = self:AcquireLock(missile)
-			if IsValid(pod) then self.Target = pod end
-			return
+			local lastSeek = self.LastSeek
+			local pod = self:AcquireLock(missile, true)
+			if IsValid(pod) then
+				self.Target = pod
+				return
+			end
+
+			-- no jammer in view, so chaff gets its usual check on this same pass
+			if pod == nil then self.LastSeek = lastSeek end
 		end
 
 		CheckChaffSeduction(self, missile)
@@ -317,7 +323,8 @@ function Guidance:GetWhitelistedEntsInCone(missile)
 end
 
 -- Return the entity within the seek gate closest to the reference direction, or false when throttled by SeekDelay.
-function Guidance:AcquireLock(missile)
+-- ignoreChaff: home on jam only goes for emitters, chaff has to seduce the seeker as usual
+function Guidance:AcquireLock(missile, ignoreChaff)
 
 	local curTime = CurTime()
 
@@ -334,7 +341,10 @@ function Guidance:AcquireLock(missile)
 	local forward = missile:GetForward()
 	local refDir, effSeekCone = ACE.GuidanceLib.ComputeSeekGate(self, missile, missilePos)
 
-	local bestent, bestScore = FindBestChaff(self, missile, missilePos, refDir, effSeekCone)
+	local bestent, bestScore = nil, 0
+	if not ignoreChaff then
+		bestent, bestScore = FindBestChaff(self, missile, missilePos, refDir, effSeekCone)
+	end
 
 	for _, classifyent in pairs(found) do
 		local entpos = classifyent:WorldSpaceCenter()

@@ -303,6 +303,7 @@ suite("chaff_notch", function()
 		GetPos = function() return pos end,
 		WorldSpaceCenter = function() return pos end,
 		GetVelocity = function() return vel end,
+		GetClass = function() return "prop_physics" end,
 	}
 	local function seduced(v)
 		vel = v
@@ -321,6 +322,9 @@ suite("chaff_notch", function()
 	check(not seduced(Vector(0, ACE.ChaffNotchMinSpeed - 100, 0)), "or a slow one")
 	check(seduced(Vector(0, 900, 0)), "one strip is enough against a beaming target")
 	check(not seduced(Vector(600, 600, 0)), "a diagonal is not beaming")
+	m.JamUntil, m.JamStrength = CurTime() + 10, 1
+	check(not seduced(Vector(900, 0, 0)), "jamming does not let one strip skip the threshold")
+	check(seduced(Vector(0, 900, 0)), "a jammed seeker still falls for chaff when the target beams")
 end)
 
 suite("emitters", function()
