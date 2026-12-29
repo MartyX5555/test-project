@@ -159,7 +159,7 @@ function Guidance:GetGuidance(missile)
 				missile.LastTargetPos = targetEntry.Pos
 				missile.TargetVelocity = targetEntry.Vel or vector_origin
 				self.TargetPos = targetEntry.Pos
-				return { TargetPos = targetEntry.Pos, ViewCone = self.ViewCone }
+				return { TargetPos = ACE.GuidanceLib.LeadTarget(self, missile, targetEntry.Pos), ViewCone = self.ViewCone }
 			end
 
 			-- Hand the track over: the seeker must see the target itself, but needs no new lock time
@@ -205,7 +205,7 @@ function Guidance:GetGuidance(missile)
 
 	ACE.GuidanceLib.TrackTarget(self, missile, targetPos)
 
-	return {TargetPos = targetPos, ViewCone = self.ViewCone}
+	return {TargetPos = ACE.GuidanceLib.LeadTarget(self, missile, targetPos), ViewCone = self.ViewCone}
 
 end
 

@@ -42,7 +42,7 @@ local function HomeOnJam(self, missile, pod)
 
 	ACE.GuidanceLib.TrackTarget(self, missile, targetPos)
 
-	return { TargetPos = targetPos, ViewCone = self.ViewCone }
+	return { TargetPos = ACE.GuidanceLib.LeadTarget(self, missile, targetPos), ViewCone = self.ViewCone }
 end
 
 function Guidance:Init()
@@ -116,7 +116,7 @@ function Guidance:GetGuidance(missile)
 		radar.LastSARHGuideTime = now
 	end
 
-	return { TargetPos = targetPos, ViewCone = self.ViewCone }
+	return { TargetPos = ACE.GuidanceLib.LeadTarget(self, missile, targetPos), ViewCone = self.ViewCone }
 end
 
 function Guidance:CheckTarget(missile, radar)

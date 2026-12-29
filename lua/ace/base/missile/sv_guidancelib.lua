@@ -146,6 +146,29 @@ function Lib.TrackTarget(self, missile, targetPos, knownVel)
 end
 
 --[[
+	Aims ahead of a moving target, by its velocity times the time the missile needs to close in.
+	Only for ordnance on the ported flight model, and not while it is still on the rack.
+]]--
+function Lib.LeadTarget(self, missile, targetPos)
+	local state = missile.FlightState
+	if not state or not missile.Launched then return targetPos end
+
+	local dist = targetPos:Distance(missile:GetPos())
+	local closing = (dist - (self.LeadDist or 0)) / engine.TickInterval()
+	self.LeadDist = dist
+
+	local time
+
+	if closing < 0 then
+		time = math.Clamp(math.abs(dist / closing), 0, 5)
+	else
+		time = dist / math.max(state.Velocity:Length(), 1) / 39.37
+	end
+
+	return targetPos + (missile.TargetVelocity or vector_origin) * time
+end
+
+--[[
 	Joins chaff strips into clouds, closest first. Clouds join when their centres are within
 	ACE.ChaffMergeDistance, so wide strips that only touch at the edges stay apart.
 	Each cloud has pos (weighted by signature), sig (the sum), radius (of its widest strip) and ents.

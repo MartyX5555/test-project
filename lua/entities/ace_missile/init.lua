@@ -424,6 +424,11 @@ local function ExitRack(Missile, DeltaTime)
 	Missile.CurDir = IsValid(Launcher) and Launcher:GetForward():GetNormalized() or Missile.CurDir
 	Missile.LastPos = Missile.CurPos
 
+	if Missile.FlightState then
+		Missile.FlightState.Velocity = worldVel / 39.37
+		Missile.FlightState.Angle = Missile.CurDir:Angle()
+	end
+
 	local GunData = GunTable[Missile.BulletData.Id]
 	Missile.GhostPeriod = CurTime() + ((GunData and GunData.ghosttime) or 1)
 
@@ -502,12 +507,48 @@ local function RealFlight(Missile, DeltaTime)
 	Missile:DoFlight()
 end
 
+-- Step of the ported flight model: same target handling, its own motor, steering and forces
+local function ModelFlight(Missile, DeltaTime)
+	local State = Missile.FlightState
+	local Pos = Missile.CurPos
+	local Time = CurTime()
+	local drowned = Missile.NotDrownable and Missile:WaterLevel() == 3 or false
+
+	local TargetPos = UpdateTargetEstimate(Missile, Pos, State.Angle:Forward(), DeltaTime)
+
+	-- Effects only, the thrust comes from the flight model
+	UpdateMotorState(Missile, Time)
+
+	local Vel = ACE.FlightLib.Step(State, Pos, TargetPos, DeltaTime, Time, drowned)
+	local Dir = State.Angle:Forward()
+	local EndPos = Pos + Vel
+
+	if PerformImpactAndFuseCheck(Missile, Pos, EndPos, Dir, Vel, DeltaTime, Time) then
+		return
+	end
+
+	Missile.TrueVel = Vel / DeltaTime
+	Missile.LastVel = Vel
+	Missile.LastPos = Pos
+	Missile.CurPos = EndPos
+	Missile.CurDir = Dir
+	Missile.FlightTime = Missile.FlightTime + DeltaTime
+
+	Missile:DoFlight()
+
+	if ACE.FlightLib.Expired(State, Time) then
+		Missile:Detonate()
+	end
+end
+
 function ENT:PerformFlight(DeltaTime)
 	if self.MissileDetonated then return end
 	if DeltaTime <= 0 then return end
 
 	if self.InRack then
 		FlightInRack(self, DeltaTime)
+	elseif self.FlightState then
+		ModelFlight(self, DeltaTime)
 	else
 		RealFlight(self, DeltaTime)
 	end
@@ -648,9 +689,17 @@ function ENT:MotorStart(_, Round, BulletData)
 		if self:WaterLevel() > 0 and self.NotDrownable then return end
 
 		local Time = CurTime()
+		local flight = Round.flight
 
-		self.MotorLength = BulletData.PropMass / (Round.burnrate / 1000) * (1 - Round.starterpct)
-		self.Motor = Round.thrust
+		if flight then
+			local ratio = math.Clamp(BulletData.PropMass / Round.propweight, 0, 1)
+			self.MotorLength = ACE.FlightLib.MotorEndTime(ACE.FlightLib.NewState(flight, angle_zero, vector_origin, 0, ratio, ignitionDelay)) - ignitionDelay
+			-- Units, only used to leave a rail or a tube
+			self.Motor = (flight.boostertime > 0 and flight.boostacceleration or flight.thrust) * 39.37
+		else
+			self.MotorLength = BulletData.PropMass / (Round.burnrate / 1000) * (1 - Round.starterpct)
+			self.Motor = Round.thrust
+		end
 
 		if self.Motor > 0 or self.MotorLength > 0.1 then
 			self.MissileIgnited = true
@@ -702,6 +751,13 @@ function ENT:ConfigureFlight()
 	self.FirstThink = true
 	self.MinArmingDelay = math.max(Round.armdelay or GunData.armdelay, GunData.armdelay)
 
+	self.FlightState = nil
+
+	if Round.flight then
+		local ratio = math.Clamp(BulletData.PropMass / Round.propweight, 0, 1)
+		self.FlightState = ACE.FlightLib.NewState(Round.flight, self.CurDir:Angle(), vector_origin, CurTime(), ratio, math.max(self.IgnitionDelay or 0, 0))
+	end
+
 	local Mass = GunData.weight
 	local Length = GunData.length
 	local Width = GunData.caliber
@@ -734,6 +790,10 @@ function ENT:Think()
 			local initialVel = parentVel + kickVel
 			self.LastVel = initialVel * self.ThinkDelay
 			self.TrueVel = initialVel
+
+			if self.FlightState then
+				self.FlightState.Velocity = initialVel / 39.37
+			end
 		end
 
 		local DeltaTime = Time - self.LastThink

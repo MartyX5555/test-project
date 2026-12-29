@@ -117,6 +117,14 @@ ACE.PDensity              = 1.6							-- Gun propellant density (Real powders go
 ACE.PhysMaxVel            = 8000
 ACE.MissileInRackTimeout  = 10							-- Max seconds a missile or inert bomb can stay in FlightInRack before safe dismount
 ACE.MissileIOGDuration    = 2.5							-- Seconds of inertial guidance after temporary lock loss before ballistic flight
+
+-- Flight model for ordnance with round.flight, values as in ACE dev
+ACE.MissilePID              = { P = 0.75, I = 0.25, IAccumulate = 0.1, D = 0.5 }	-- Steering gains, round.flight.pid overrides them
+ACE.MissileGravity          = 9.8							-- m/s^2
+ACE.MissileAimNoise         = 5								-- Units of random aim error each step
+ACE.MissileWeathervaneDelay = 0.5							-- Seconds after booster burnout before the nose follows the flight path while guided
+ACE.MissileMaxLiftAngle     = 0.785							-- Radians, angle of attack past this gives no more control
+ACE.MissileWaterDragMul     = 5								-- Drag multiplier for a drowned missile
 ACE.MissileLockLossTime   = 1							-- Seconds a locked heat seeker keeps a target it can no longer see
 ACE.MissileTrackGateMul   = 0.35						-- Fraction of seeker FOV used for tracking gate once locked
 ACE.MissileSeekerRailInterval = 0.1						-- Seconds between rail-mounted seeker polls

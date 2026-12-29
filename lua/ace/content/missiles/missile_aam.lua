@@ -33,6 +33,22 @@ ACE.RegisterWeapon("AIM-9 AAM", {								-- id
 	rotmult          = 0.5,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 120,
+			finefficiency      = 0.75,
+			thrusterturnrate   = 0,
+			thrust             = 60,
+			burntime           = 2,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 300,
+			boostertime        = 0.25,
+			boostdelay         = 0,
+			fusetime           = 19,
+			dragcoef           = 0.0005,
+			predictiondelay    = 0.25,
+		},
 		model             = "models/missiles/aim9m.mdl",
 		rackmdl           = "models/missiles/aim9m.mdl",
 		maxlength         = 302,
@@ -147,6 +163,22 @@ ACE.RegisterWeapon("AIM-54 AAM", {							-- id
 	rotmult          = 6,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
+		-- ACE dev flight model (m/s, seconds, degrees)
+		flight = {
+			turnrate           = 15,
+			finefficiency      = 0.4,
+			thrusterturnrate   = 6.5,
+			thrust             = 45,
+			burntime           = 15,
+			startdelay         = 0,
+			launchkick         = 0,
+			boostacceleration  = 0,
+			boostertime        = 0,
+			boostdelay         = 0,
+			fusetime           = 19,
+			dragcoef           = 0.00005,
+			predictiondelay    = 0.15,
+		},
 		model             = "models/missiles/arend/aim54c.mdl",
 		rackmdl           = "models/missiles/arend/aim54c.mdl",
 		maxlength         = 396,
