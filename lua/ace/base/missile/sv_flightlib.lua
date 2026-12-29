@@ -2,8 +2,8 @@
 	Missile flight model ported from ArmoredCombatExtended dev. Used by the ordnance that
 	defines round.flight; one without it falls back to the old flight in ace_missile.
 
-	Differs from dev in that the steering error is normalized across 0/360 degrees.
-	Its other quirks are kept on purpose.
+	Differs from dev in two fixes: the steering error is normalized across 0/360 degrees, and the
+	weathervane delay also holds without a target. Its other quirks are kept on purpose.
 	Velocity is in m/s, positions in units, the nose is an Angle.
 ]]--
 
@@ -106,9 +106,10 @@ end
 
 local function Steer(state, pos, target, dt, now, speed, aoa, weathervane)
 	local nose = state.Angle
+	local rotate = now > state.Activation + ACE.MissileWeathervaneDelay and 1 or 0
 
 	if not target then
-		state.Angle = ToWorld(nose, Angle(math.Clamp(weathervane.p, 0, 100) * 2 * dt, 0, 0))
+		state.Angle = ToWorld(nose, Angle(math.Clamp(weathervane.p, 0, 100) * (2 * dt * rotate), 0, 0))
 		return
 	end
 
@@ -127,7 +128,6 @@ local function Steer(state, pos, target, dt, now, speed, aoa, weathervane)
 
 	local rate = (data.turnrate or 0) * dt * (speed ^ 2 / 10000) * math.cos(aoa) + (data.thrusterturnrate or 0) * dt
 	local turned = ToWorld(nose, ClampAngle(aim, -rate, rate, -rate, rate))
-	local rotate = now > state.Activation + ACE.MissileWeathervaneDelay and 1 or 0
 
 	state.Angle = Angle(turned.p, turned.y, 0) + ClampAngle(weathervane, 0, 100, -100, 100) * (2 * dt * rotate)
 end
