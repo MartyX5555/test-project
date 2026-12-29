@@ -2,7 +2,8 @@
 	Missile flight model ported from ArmoredCombatExtended dev. Used by the ordnance that
 	defines round.flight; one without it falls back to the old flight in ace_missile.
 
-	Kept as in dev on purpose, known quirks included, so the two can be compared and fixed one by one.
+	Differs from dev in that the steering error is normalized across 0/360 degrees.
+	Its other quirks are kept on purpose.
 	Velocity is in m/s, positions in units, the nose is an Angle.
 ]]--
 
@@ -24,12 +25,6 @@ end
 local function ToLocal(base, worldAng)
 	local _, localAng = WorldToLocal(vector_origin, worldAng, vector_origin, base)
 	return localAng
-end
-
--- Flips the sign of an error past half a turn, as dev does
-local function FlipWrapped(value)
-	if value > 180 or value < -180 then return -value end
-	return value
 end
 
 --[[
@@ -99,7 +94,7 @@ local function PIDAim(state, targetAng, flightAng, dt)
 	local gains = state.Data.pid or ACE.MissilePID
 
 	local err = targetAng - flightAng
-	err = ClampAngle(Angle(FlipWrapped(err.p), FlipWrapped(err.y), 0), -90, 90, -90, 90)
+	err = ClampAngle(Angle(math.NormalizeAngle(err.p), math.NormalizeAngle(err.y), 0), -90, 90, -90, 90)
 
 	local lastP = state.P
 	state.P = err * gains.P
