@@ -5,11 +5,11 @@
 	- State 1: FlightInRack (constrained local-space motion along launcher rail/tube with gravity assist and safe Dismount timeout)
 	- State 2: RealFlight (free-flight integration, guidance, motor burnout, impact trace, and fuse evaluation)
 
-	Future ACE-Project-Team parity roadmap (intended to replace RealFlight internals without adding state branches):
-	- PID + thrust-vectoring (thrusterturnrate) steering controller and predictiondelay straight-running phase.
-	- Two-stage propulsion (booster acceleration/duration/delay + main sustainer motor).
+	Free flight uses ACE.FlightLib with the ordnance's round.flight table.
+
+	Still to port from ACE-Project-Team:
 	- Underwater/torpedo thrust modes (waterthrusttype 0-4) and buoyancy physics (WaterZHeight).
-	- Inertial target prediction (HasInertial), launcher datalink fallback (HasDatalink), and ECM jamming (IsJammed).
+	- Launcher datalink fallback (HasDatalink) and ECM jamming (IsJammed).
 	- Rail-active guidance preview and launcher scuttle support.
 ]]--
 
@@ -200,7 +200,7 @@ end
 ----- Flight State Modules (RealFlight helpers + FlightInRack)
 --===========================================================================================
 -- Where the missile should fly to this step: the seeker's position, or the inertial estimate once it
--- loses it. Returns nil while the track delay runs or with nothing to follow, plus the seeker's view cone
+-- loses it. Returns nil while the track delay runs or with nothing to follow
 local function UpdateTargetEstimate(Missile, Pos, Dir, DeltaTime)
 	local Guidance = Missile.Guidance:GetGuidance(Missile)
 
@@ -232,88 +232,7 @@ local function UpdateTargetEstimate(Missile, Pos, Dir, DeltaTime)
 		end
 	end
 
-	return TargetPos, Guidance.ViewCone
-end
-
--- Turns the nose towards the target, following how the line of sight moves
-local function SteerToTarget(Missile, Pos, Dir, Speed, DeltaTime, TargetPos, ViewCone)
-	local missileInac = Missile.guidanceInac
-	local Dist = Pos:Distance(TargetPos)
-	TargetPos = TargetPos + Vector(0, 0, Missile.Gravity * Dist / 100000) + Vector(math.random(-missileInac, missileInac), math.random(-missileInac, missileInac), math.random(-missileInac, missileInac))
-
-	local LOS = (TargetPos - Pos):GetNormalized()
-	local LastLOS = Missile.LastLOS
-	local NewDir = Dir
-	local DirDiff = 0
-
-	if LastLOS then
-		local Agility = Missile.Agility
-		local SpeedMul = math.min((Speed / DeltaTime / Missile.MinimumSpeed) ^ 3, 1)
-
-		local LOSDiff = math.deg(math.acos(math.Clamp(LastLOS:Dot(LOS), -1, 1))) * 20
-		local MaxTurn = Agility * SpeedMul * 5
-
-		if LOSDiff > 0.01 and MaxTurn > 0.1 then
-			local LOSNormal = LastLOS:Cross(LOS):GetNormalized()
-			local Ang = NewDir:Angle()
-			Ang:RotateAroundAxis(LOSNormal, math.min(LOSDiff, MaxTurn))
-			NewDir = Ang:Forward()
-		end
-
-		DirDiff = math.deg(math.acos(math.Clamp(NewDir:Dot(LOS), -1, 1)))
-		if DirDiff > 0.01 then
-			local DirNormal = NewDir:Cross(LOS):GetNormalized()
-			local TurnAng = math.min(DirDiff, MaxTurn) / 10
-			local Ang = NewDir:Angle()
-			Ang:RotateAroundAxis(DirNormal, TurnAng)
-			NewDir = Ang:Forward()
-			DirDiff = DirDiff - TurnAng
-		end
-	end
-
-	Missile.LastLOS = LOS
-
-	-- FOV check
-	if not ViewCone or DirDiff <= ViewCone then
-		return NewDir
-	end
-
-	return Dir
-end
-
--- Without a target the nose swings towards the velocity, like a weathervane
-local function Weathervane(Missile, Dir, Speed, DeltaTime)
-	local DirAng = Dir:Angle()
-	local VelNorm = Missile.LastVel / Speed
-	local AimDiff = Dir - VelNorm
-	local DiffLength = AimDiff:Length()
-
-	if DiffLength >= 0.001 and DiffLength < 1.95 and CurTime() > Missile.GhostPeriod then
-		local Torque = DiffLength * Missile.TorqueMul * Speed * Missile.RotMultipler
-		local AngVelDiff = Torque / Missile.Inertia * DeltaTime
-		local DiffAxis = AimDiff:Cross(Dir):GetNormalized()
-
-		Missile.RotAxis = Missile.RotAxis + DiffAxis * AngVelDiff
-	end
-
-	Missile.RotAxis = Missile.RotAxis * 0.99
-
-	DirAng:RotateAroundAxis(Missile.RotAxis, Missile.RotAxis:Length())
-	Dir = DirAng:Forward()
-
-	Missile.LastLOS = nil
-
-	return Dir
-end
-
-local function UpdateGuidance(Missile, Pos, Dir, Speed, DeltaTime)
-	local TargetPos, ViewCone = UpdateTargetEstimate(Missile, Pos, Dir, DeltaTime)
-
-	if TargetPos then
-		return SteerToTarget(Missile, Pos, Dir, Speed, DeltaTime, TargetPos, ViewCone)
-	end
-
-	return Weathervane(Missile, Dir, Speed, DeltaTime)
+	return TargetPos
 end
 
 -- Share of the full propellant load, which scales the flight model's burn times
@@ -324,34 +243,13 @@ local function ThrustRatio(BulletData, Round)
 	return math.Clamp((BulletData.PropMass or 0) / full, 0, 1)
 end
 
+-- Turns the motor and its effects off once it burns out or drowns
 local function UpdateMotorState(Missile, Time)
-	if Time > Missile.CutoutTime or (Missile:WaterLevel() == 3 and Missile.NotDrownable) then
-		if Missile.Motor ~= 0 then
-			Missile.Motor = 0
-			Missile:StopParticles()
-			Missile:SetNWFloat("LightSize", 0)
-		end
-
-		-- 5 times extra drag underwater
-		return (Missile:WaterLevel() == 3 and Missile.NotDrownable) and (Missile.DragCoef * 5) or Missile.DragCoef
+	if Missile.Motor ~= 0 and (Time > Missile.CutoutTime or (Missile:WaterLevel() == 3 and Missile.NotDrownable)) then
+		Missile.Motor = 0
+		Missile:StopParticles()
+		Missile:SetNWFloat("LightSize", 0)
 	end
-
-	return Missile.DragCoefFlight
-end
-
-local function IntegrateFlightVelocity(Missile, Dir, LastVel, DragCoef, DeltaTime)
-	local Vel = LastVel + (Dir * Missile.Motor - Vector(0, 0, Missile.Gravity)) * ACE.VelScale * DeltaTime ^ 2
-	local Up = Dir:Cross(Vel):Cross(Dir):GetNormalized()
-	local Speed = math.max(Vel:Length(), 0.0001)
-	local VelNorm = Vel / Speed
-	local DotSimple = Up.x * VelNorm.x + Up.y * VelNorm.y + Up.z * VelNorm.z
-
-	Vel = Vel - Up * Speed * DotSimple * Missile.FinMultiplier
-
-	local SpeedSq = Vel:LengthSqr()
-	local Drag = Vel:GetNormalized() * (DragCoef * SpeedSq) / ACE.DragDiv * ACE.VelScale
-
-	return Vel - Drag
 end
 
 local function PerformImpactAndFuseCheck(Missile, Pos, EndPos, Dir, Vel, DeltaTime, Time)
@@ -432,10 +330,8 @@ local function ExitRack(Missile, DeltaTime)
 	Missile.CurDir = IsValid(Launcher) and Launcher:GetForward():GetNormalized() or Missile.CurDir
 	Missile.LastPos = Missile.CurPos
 
-	if Missile.FlightState then
-		Missile.FlightState.Velocity = worldVel / 39.37
-		Missile.FlightState.Angle = Missile.CurDir:Angle()
-	end
+	Missile.FlightState.Velocity = worldVel / 39.37
+	Missile.FlightState.Angle = Missile.CurDir:Angle()
 
 	local GunData = GunTable[Missile.BulletData.Id]
 	Missile.GhostPeriod = CurTime() + ((GunData and GunData.ghosttime) or 1)
@@ -482,41 +378,8 @@ local function FlightInRack(Missile, DeltaTime)
 	end
 end
 
+-- Free flight: the target estimate feeds the flight model, which owns motor, steering and forces
 local function RealFlight(Missile, DeltaTime)
-	local Pos = Missile.CurPos
-	local Dir = Missile.CurDir
-	local LastVel = Missile.LastVel
-	local Speed = LastVel:Length()
-	local Time = CurTime()
-
-	if Speed == 0 then
-		LastVel = Dir
-		Speed = 1
-		Missile.LastVel = LastVel
-	end
-
-	Dir = UpdateGuidance(Missile, Pos, Dir, Speed, DeltaTime)
-
-	local DragCoef = UpdateMotorState(Missile, Time)
-	local Vel = IntegrateFlightVelocity(Missile, Dir, LastVel, DragCoef, DeltaTime)
-	local EndPos = Pos + Vel
-
-	if PerformImpactAndFuseCheck(Missile, Pos, EndPos, Dir, Vel, DeltaTime, Time) then
-		return
-	end
-
-	Missile.TrueVel = (EndPos - Pos) / DeltaTime
-	Missile.LastVel = Vel
-	Missile.LastPos = Pos
-	Missile.CurPos = EndPos
-	Missile.CurDir = Dir
-	Missile.FlightTime = Missile.FlightTime + DeltaTime
-
-	Missile:DoFlight()
-end
-
--- Step of the ported flight model: same target handling, its own motor, steering and forces
-local function ModelFlight(Missile, DeltaTime)
 	local State = Missile.FlightState
 	local Pos = Missile.CurPos
 	local Time = CurTime()
@@ -555,8 +418,6 @@ function ENT:PerformFlight(DeltaTime)
 
 	if self.InRack then
 		FlightInRack(self, DeltaTime)
-	elseif self.FlightState then
-		ModelFlight(self, DeltaTime)
 	else
 		RealFlight(self, DeltaTime)
 	end
@@ -699,14 +560,9 @@ function ENT:MotorStart(_, Round, BulletData)
 		local Time = CurTime()
 		local flight = Round.flight
 
-		if flight then
-			self.MotorLength = ACE.FlightLib.MotorEndTime(ACE.FlightLib.NewState(flight, angle_zero, vector_origin, 0, ThrustRatio(BulletData, Round), ignitionDelay)) - ignitionDelay
-			-- Units, only used to leave a rail or a tube
-			self.Motor = (flight.boostertime > 0 and flight.boostacceleration or flight.thrust) * 39.37
-		else
-			self.MotorLength = BulletData.PropMass / (Round.burnrate / 1000) * (1 - Round.starterpct)
-			self.Motor = Round.thrust
-		end
+		self.MotorLength = ACE.FlightLib.MotorEndTime(ACE.FlightLib.NewState(flight, angle_zero, vector_origin, 0, ThrustRatio(BulletData, Round), ignitionDelay)) - ignitionDelay
+		-- Units, only used to leave a rail or a tube
+		self.Motor = (flight.boostertime > 0 and flight.boostacceleration or flight.thrust) * 39.37
 
 		if self.Motor > 0 or self.MotorLength > 0.1 then
 			self.MissileIgnited = true
@@ -744,13 +600,6 @@ function ENT:ConfigureFlight()
 
 	self.FlightTime = 0
 	self.Gravity = GetConVar("sv_gravity"):GetFloat()
-	self.DragCoef = Round.dragcoef
-	self.DragCoefFlight = Round.dragcoefflight or Round.dragcoef
-	self.MinimumSpeed = Round.minspeed
-
-	self.FinMultiplier = Round.finmul
-	self.Agility = GunData.agility or 1
-	self.guidanceInac = GunData.guidanceInac or 0
 	self.CurPos = self:GetPos()
 	self.CurDir = self.LaunchDir or self:GetForward():GetNormalized()
 	self.LastPos = self.CurPos
@@ -758,21 +607,7 @@ function ENT:ConfigureFlight()
 	self.FirstThink = true
 	self.MinArmingDelay = math.max(Round.armdelay or GunData.armdelay, GunData.armdelay)
 
-	self.FlightState = nil
-
-	if Round.flight then
-		self.FlightState = ACE.FlightLib.NewState(Round.flight, self.CurDir:Angle(), vector_origin, CurTime(), ThrustRatio(BulletData, Round), math.max(self.IgnitionDelay or 0, 0))
-	end
-
-	local Mass = GunData.weight
-	local Length = GunData.length
-	local Width = GunData.caliber
-
-	self.RotMultipler = GunData.rotmult or 1
-	self.MaxTorque = GunData.maxrottq or 1000000
-	self.Inertia = 0.08333 * Mass * (3.1416 * (Width / 2) ^ 2 + Length)
-	self.TorqueMul = Length * 3
-	self.RotAxis = Vector(0, 0, 0)
+	self.FlightState = ACE.FlightLib.NewState(Round.flight, self.CurDir:Angle(), vector_origin, CurTime(), ThrustRatio(BulletData, Round), math.max(self.IgnitionDelay or 0, 0))
 
 	self.GhostPeriod = CurTime() + (GunData.ghosttime or 1)
 
@@ -797,9 +632,7 @@ function ENT:Think()
 			self.LastVel = initialVel * self.ThinkDelay
 			self.TrueVel = initialVel
 
-			if self.FlightState then
-				self.FlightState.Velocity = initialVel / 39.37
-			end
+			self.FlightState.Velocity = initialVel / 39.37
 		end
 
 		local DeltaTime = Time - self.LastThink

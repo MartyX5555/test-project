@@ -1,6 +1,6 @@
 --[[
-	Missile flight model ported from ArmoredCombatExtended dev. Used by the ordnance that
-	defines round.flight; one without it falls back to the old flight in ace_missile.
+	Missile flight model ported from ArmoredCombatExtended dev. Every ordnance flown by
+	ace_missile needs a round.flight table.
 
 	Differs from dev in two fixes: the steering error is normalized across 0/360 degrees, and the
 	weathervane delay also holds without a target. Its other quirks are kept on purpose.

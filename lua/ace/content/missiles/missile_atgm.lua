@@ -11,7 +11,6 @@ ACE.RegisterWeaponClass("ATGM", {
 	soundNormal		= " ",
 	effect			= "Rocket Motor ATGM",
 	reloadmul		= 5,
-	guidanceInac	= 1,  -- How much inaccuracy this missile will have when its being guided. Note that this is a squared relation. Meaning that 20 inac means 40 units in total. Deal about it
 } )
 
 -- The BGM-71E, a wire guided missile with medium anti-tank effectiveness.
@@ -28,7 +27,6 @@ ACE.RegisterWeapon("BGM-71E ASM", {								-- id
 	year			= 1970,
 	rofmod			= 0.55,
 	modeldiameter	= 3 * 2.54,
-	rotmult			= 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -53,13 +51,6 @@ ACE.RegisterWeapon("BGM-71E ASM", {								-- id
 		casing			= 0.1,								-- thickness of missile casing, cm
 		armour			= 5,									-- effective armour thickness of casing, in mm
 		propweight		= 1.2,								-- motor mass - motor casing
-		thrust			= 10000,								-- average thrust - kg * in/s ^ 2
-		burnrate		= 200,								-- cm ^ 3/s at average chamber pressure
-		starterpct		= 0.2,								-- percentage of the propellant consumed in the starter motor.
-		minspeed		= 2000,								-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef		= 0.003,								-- drag coefficient while falling
-		dragcoefflight  = 0.06,								-- drag coefficient during flight
-		finmul			= 0.25,								-- fin multiplier (mostly used for unpropelled guidance)
 		penmul			= math.sqrt(0.9265)					-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)	--was 0.797
 	},
 
@@ -74,8 +65,6 @@ ACE.RegisterWeapon("BGM-71E ASM", {								-- id
 					["4x BGM-71E"] = true
 				},
 
-	agility			= 0.14, --0.42									-- multiplier for missile turn-rate.
-	guidanceInac	= 1, --50									-- How much inaccuracy this missile will have when its being guided. In units
 	ghosttime		= 0.3,									-- Time where this missile will be unable to hit surfaces, in seconds
 
 	armdelay		= 0.00										-- minimum fuse arming delay
@@ -94,7 +83,6 @@ ACE.RegisterWeapon("9M133 ASM", {									-- id
 	year			= 1994,
 	rofmod			= 0.7,
 	modeldiameter	= 3 * 2.54, -- in cm
-	rotmult			= 1.5,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -119,13 +107,6 @@ ACE.RegisterWeapon("9M133 ASM", {									-- id
 		casing			= 0.2,								-- thickness of missile casing, cm
 		armour			= 5,									-- effective armour thickness of casing, in mm
 		propweight		= 1,									-- motor mass - motor casing
-		thrust			= 3500,								-- average thrust - kg * in/s ^ 2									--was 7000
-		burnrate		= 125,								-- cm ^ 3/s at average chamber pressure							--was 40
-		starterpct		= 0.2,								-- percentage of the propellant consumed in the starter motor.
-		minspeed		= 500,								-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef		= 0.0075,							-- drag coefficient while falling								--was 0.001
-		dragcoefflight  = 0.03,								-- drag coefficient during flight
-		finmul			= 1.2,								-- fin multiplier (mostly used for unpropelled guidance)
 		penmul			= math.sqrt(1.2)						-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -143,8 +124,6 @@ ACE.RegisterWeapon("9M133 ASM", {									-- id
 
 	viewcone		= 25,										-- getting outside this cone will break the lock.  Divided by 2.
 
-	agility			= 0.05, --0.15									-- multiplier for missile turn-rate.
-	guidanceInac	= 1, --60									-- How much inaccuracy this missile will have when its being guided. In units
 	ghosttime		= 0.3,									-- Time where this missile will be unable to hit surfaces, in seconds
 
 	armdelay		= 0.00										-- minimum fuse arming delay
@@ -165,7 +144,6 @@ ACE.RegisterWeapon("AT-3 ASM", { --id
 	rofmod			= 0.4,
 	modeldiameter	= 3 * 2.54,
 	bodydiameter     = 7, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
-	rotmult			= 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -190,13 +168,6 @@ ACE.RegisterWeapon("AT-3 ASM", { --id
 		casing			= 0.1,								-- thickness of missile casing, cm
 		armour			= 5,									-- effective armour thickness of casing, in mm
 		propweight		= 1.2,								-- motor mass - motor casing
-		thrust			= 1500,								-- average thrust - kg * in/s ^ 2
-		burnrate		= 200,								-- cm ^ 3/s at average chamber pressure
-		starterpct		= 0.5,								-- percentage of the propellant consumed in the starter motor.
-		minspeed		= 2000,								-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef		= 0.015,								-- drag coefficient while falling
-		dragcoefflight  = 0.01,								-- drag coefficient during flight
-		finmul			= 0.3,								-- fin multiplier (mostly used for unpropelled guidance)
 		penmul			= math.sqrt(1)						-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -214,8 +185,6 @@ ACE.RegisterWeapon("AT-3 ASM", { --id
 
 	skinindex	= {HEAT = 0, HE = 1},
 
-	agility			= 0.1, --0.3										-- multiplier for missile turn-rate.
-	guidanceInac	= 1, --50									-- How much inaccuracy this missile will have when its being guided. In units
 	ghosttime		= 0.3,									-- Time where this missile will be unable to hit surfaces, in seconds
 
 	armdelay		= 0.00										-- minimum fuse arming delay
@@ -235,7 +204,6 @@ ACE.RegisterWeapon("Ataka ASM", { --id
 	year			= 1984,
 	rofmod			= 0.6,
 	modeldiameter	= 3 * 2.54,
-	rotmult			= 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -260,13 +228,6 @@ ACE.RegisterWeapon("Ataka ASM", { --id
 		casing			= 0.12,								-- thickness of missile casing, cm
 		armour			= 5,									-- effective armour thickness of casing, in mm
 		propweight		= 1.7,								-- motor mass - motor casing
-		thrust			= 24000,								-- average thrust - kg * in/s ^ 2							--was 18500
-		burnrate		= 500,								-- cm ^ 3/s at average chamber pressure						--was 130
-		starterpct		= 0.3,								-- percentage of the propellant consumed in the starter motor.
-		minspeed		= 5000,								-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef		= 0.01,								-- drag coefficient while falling							--was 0.001
-		dragcoefflight  = 0.04,								-- drag coefficient during flight
-		finmul			= 0.05,								-- fin multiplier (mostly used for unpropelled guidance)
 		penmul			= math.sqrt(1.148)					-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)	--was 0.854
 	},
 
@@ -284,8 +245,6 @@ ACE.RegisterWeapon("Ataka ASM", { --id
 	seekcone		= 20,										-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 25
 	viewcone		= 40,										-- getting outside this cone will break the lock.  Divided by 2.
 
-	agility			= 0.05,  --0.15								-- multiplier for missile turn-rate.
-	guidanceInac	= 1, --50								-- How much inaccuracy this missile will have when its being guided. In units
 	ghosttime		= 0.3,									-- Time where this missile will be unable to hit surfaces, in seconds
 
 	armdelay		= 0.00										-- minimum fuse arming delay
@@ -304,7 +263,6 @@ ACE.RegisterWeapon("AT-2 ASM", { --id
 	year			= 1969,
 	rofmod			= 0.4,
 	modeldiameter	= 2.8 * 2.54,
-	rotmult			= 1.5,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -329,13 +287,6 @@ ACE.RegisterWeapon("AT-2 ASM", { --id
 		casing			= 0.1,								-- thickness of missile casing, cm
 		armour			= 5,									-- effective armour thickness of casing, in mm
 		propweight		= 1.2,								-- motor mass - motor casing
-		thrust			= 1250,								-- average thrust - kg * in/s ^ 2
-		burnrate		= 250,								-- cm ^ 3/s at average chamber pressure
-		starterpct		= 0.5,								-- percentage of the propellant consumed in the starter motor.
-		minspeed		= 1500,								-- minimum speed beyond which the fins work at 100% efficiency	--was 500
-		dragcoef		= 0.015,								-- drag coefficient while falling								--was 0.001
-		dragcoefflight  = 0.01,								-- drag coefficient during flight
-		finmul			= 0.15,								-- fin multiplier (mostly used for unpropelled guidance)		--was 0.1
 		penmul			= math.sqrt(1.3)						-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -353,8 +304,6 @@ ACE.RegisterWeapon("AT-2 ASM", { --id
 					["2x AGM-114"] = true,
 					["4x AGM-114"] = true
 					},
-	agility			= 0.6, --1.8									-- multiplier for missile turn-rate.
-	guidanceInac	= 1, --50									-- How much inaccuracy this missile will have when its being guided. In units
 	ghosttime		= 0.3,									-- Time where this missile will be unable to hit surfaces, in seconds
 	armdelay		= 0.00									-- minimum fuse arming delay
 } )
@@ -372,7 +321,6 @@ ACE.RegisterWeapon("FGM-148 ASM", {
 	year			= 1989,										-- year
 	rofmod			= 0.74,										-- Rate Of Fire	--was 1.45
 	modeldiameter	= 3 * 2.54,
-	rotmult			= 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -397,13 +345,6 @@ ACE.RegisterWeapon("FGM-148 ASM", {
 		casing			= 0.1,								-- thickness of missile casing, cm
 		armour			= 5,									-- effective armour thickness of casing, in mm
 		propweight		= 1,									-- motor mass - motor casing
-		thrust			= 2500,								-- average thrust - kg * in/s ^ 2		--was 3000
-		burnrate		= 160,								-- cm ^ 3/s at average chamber pressure --100
-		starterpct		= 0.15,								-- percentage of the propellant consumed in the starter motor.
-		minspeed		= 1000,								-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef		= 0.015,								-- drag coefficient while falling			--was 0.01
-		dragcoefflight  = 0.025,								-- drag coefficient during flight
-		finmul			= 0.4,								-- fin multiplier (mostly used for unpropelled guidance)
 		penmul			= math.sqrt(0.55)					-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -417,9 +358,7 @@ ACE.RegisterWeapon("FGM-148 ASM", {
 	racks			= {											-- a whitelist for racks that this missile can load into.
 					["1x Javelin"] = true
 					},
-	agility			= 0.5,  --1.5									-- multiplier for missile turn-rate.
 	armdelay		= 1,										-- minimum fuse arming delay
-	guidanceInac	= 1, --15									-- How much inaccuracy this missile will have when its being guided. In units
 	ghosttime		= 0.3,									-- Time where this missile will be unable to hit surfaces, in seconds
 
 } )

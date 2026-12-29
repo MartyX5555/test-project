@@ -127,10 +127,9 @@ suite("gate_irccm_iog", function()
 	g.Fuse = { GetDetonate = function() return false end, IsArmed = function() return false end }
 	g.Launched, g.InRack, g.CanTrack, g.Filter = true, false, true, { g }
 	g.CurPos, g.CurDir, g.LastVel = base + Vector(0, 0, 400), Vector(1, 0, 0), Vector(10, 0, 0)
-	g.Gravity, g.MinimumSpeed, g.Agility, g.guidanceInac, g.ForceTdelay, g.TrackDelay = 600, 1000, 1, 0, 0, 0
-	g.FinMultiplier, g.DragCoef, g.DragCoefFlight, g.Motor, g.CutoutTime, g.FlightTime = 0.02, 0, 0, 0, 0, 0
+	g.Gravity, g.ForceTdelay, g.TrackDelay, g.Motor, g.CutoutTime, g.FlightTime = 600, 0, 0, 0, 0, 0
 	g.GhostPeriod = CurTime() + 100
-	g.RotAxis, g.TorqueMul, g.Inertia, g.RotMultipler = Vector(), 1, 1, 1
+	g.FlightState = ACE.FlightLib.NewState(ACE.Weapons.Guns["AIM-9 AAM"].round.flight, Angle(), Vector(), CurTime(), 1, 0)
 	local last = base + Vector(2000, 0, 0)
 	g.LastTargetPos, g.TargetVelocity, g.IOGEndTime = last, Vector(100, 0, 0), CurTime() + 1
 	g:PerformFlight(0.1)
@@ -140,6 +139,7 @@ suite("gate_irccm_iog", function()
 	check(not g.IOGTargetPos and not g.LastTargetPos, "iog expires")
 	g.Guidance.ViewCone = 30
 	g.CurPos, g.CurDir, g.LastVel = base + Vector(0, 0, 400), Vector(1, 0, 0), Vector(10, 0, 0)
+	g.FlightState.Angle, g.FlightState.Velocity = Angle(), Vector()
 	g.LastTargetPos, g.IOGEndTime = base + Vector(0, 2000, 400), CurTime() + 1
 	g:PerformFlight(0.1)
 	check(not g.IOGTargetPos and not g.LastTargetPos, "iog stops outside the view cone")

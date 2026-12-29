@@ -31,8 +31,6 @@ ACE.RegisterWeapon("Type 63 RA", {							-- id
 	roundclass       = "Rocket",
 	modeldiameter    = 7.96,
 	bodydiameter     = 8.8, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
-	rotmult          = 60,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
-	maxrottq         = 2000, -- Max torque applied to the missile when its rotating during a unguided flight. Use this if you see your missile doing crazy movements when its out.
 
 	round	=	{
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -57,13 +55,6 @@ ACE.RegisterWeapon("Type 63 RA", {							-- id
 		casing            = 0.1,							-- thickness of missile casing, cm
 		armour            = 5,								-- effective armour thickness of casing, in mm
 		propweight        = 0.7,							-- motor mass - motor casing
-		thrust            = 2700,							-- average thrust - kg * in/s ^ 2
-		burnrate          = 450,							-- cm ^ 3/s at average chamber pressure
-		starterpct        = 0.1,
-		minspeed          = 200,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef          = 0.005,							-- drag coefficient while falling
-		dragcoefflight    = 0.001,							-- drag coefficient during flight
-		finmul            = 0.5,							-- fin multiplier (mostly used for unpropelled guidance)
 		penmul            = math.sqrt(0.15)				-- 139 HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -81,7 +72,6 @@ ACE.RegisterWeapon("Type 63 RA", {							-- id
 				},
 
 	viewcone   = 180,									-- cone radius, 180 = full 360 tracking
-	agility    = 0.08,
 	ghosttime  = 0.5,									-- Time where this missile will be unable to hit surfaces, in seconds
 	armdelay   = 0.00									-- minimum fuse arming delay
 } )
@@ -104,8 +94,6 @@ ACE.RegisterWeapon("SAKR-10 RA", {							-- id
 	roundclass       = "Rocket",
 	modeldiameter    = 10,
 	bodydiameter     = 7.3, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
-	rotmult          = 20,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
-	maxrottq         = 2000, -- Max torque applied to the missile when its rotating during a unguided flight. Use this if you see your missile doing crazy movements when its out.
 
 	round	=	{
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -130,13 +118,6 @@ ACE.RegisterWeapon("SAKR-10 RA", {							-- id
 		casing            = 0.1,							-- thickness of missile casing, cm
 		armour            = 10,							-- effective armour thickness of casing, in mm
 		propweight        = 1.2,							-- motor mass - motor casing
-		thrust            = 1300,							-- average thrust - kg * in/s ^ 2
-		burnrate          = 150,							-- cm ^ 3/s at average chamber pressure
-		starterpct        = 0.1,
-		minspeed          = 300,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef          = 0.006,							-- drag coefficient while falling
-		dragcoefflight    = 0.009,							-- drag coefficient during flight
-		finmul            = 0.5,							-- fin multiplier (mostly used for unpropelled guidance)
 		penmul            = math.sqrt(0.2)					--  139 HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -152,7 +133,6 @@ ACE.RegisterWeapon("SAKR-10 RA", {							-- id
 					["6xUARRK"] = true
 				},
 
-	agility    = 0.07,
 	viewcone   = 180,
 	ghosttime  = 0.5,									-- Time where this missile will be unable to hit surfaces, in seconds
 
@@ -177,8 +157,6 @@ ACE.RegisterWeapon("SS-40 RA", {								-- id
 	roundclass       = "Rocket",
 	modeldiameter    = 4 * 2.54,
 	bodydiameter     = 9.2, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
-	rotmult          = 25,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
-	maxrottq         = 3000, -- Max torque applied to the missile when its rotating during a unguided flight. Use this if you see your missile doing crazy movements when its out.
 
 	round	=	{
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -203,13 +181,6 @@ ACE.RegisterWeapon("SS-40 RA", {								-- id
 		casing            = 0.1,							-- thickness of missile casing, cm
 		armour            = 10,							-- effective armour thickness of casing, in mm
 		propweight        = 4.0,							-- motor mass - motor casing
-		thrust            = 850,							-- average thrust - kg * in/s ^ 2
-		burnrate          = 200,							-- cm ^ 3/s at average chamber pressure
-		starterpct        = 0.075,
-		minspeed          = 300,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef          = 0.002,							-- drag coefficient while falling
-		dragcoefflight    = 0.009,							-- drag coefficient during flight
-		finmul            = 0.5,							-- fin multiplier (mostly used for unpropelled guidance)
 		penmul            = math.sqrt(0.2)					-- 139 HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -225,7 +196,6 @@ ACE.RegisterWeapon("SS-40 RA", {								-- id
 					["6xUARRK"] = true
 				},
 
-	agility    = 0.03,
 	viewcone   = 180,
 	ghosttime  = 0.5,									-- Time where this missile will be unable to hit surfaces, in seconds
 
@@ -248,7 +218,6 @@ ACE.RegisterWeapon("RW61 RA", {								-- id
 	rofmod           = 0.25,
 	roundclass       = "Rocket",
 	modeldiameter    = 16,
-	rotmult          = 100,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round	=
 	{
@@ -274,13 +243,6 @@ ACE.RegisterWeapon("RW61 RA", {								-- id
 		casing            = 1.0,								-- thickness of missile casing, cm
 		armour            = 10,								-- effective armour thickness of casing, in mm
 		propweight        = 5,									-- motor mass - motor casing
-		thrust            = 5000,								-- average thrust - kg * in/s ^ 2
-		burnrate          = 5000,								-- cm ^ 3/s at average chamber pressure
-		starterpct        = 0.01,								-- percentage of the propellant consumed in the starter motor.
-		minspeed          = 1,									-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef          = 0.002,									-- drag coefficient of the missile
-		dragcoefflight    = 0.009,							-- drag coefficient during flight
-		finmul            = 0.001,								-- fin multiplier (mostly used for unpropelled guidance)
 		penmul            = math.sqrt(0.4)						-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -295,7 +257,6 @@ ACE.RegisterWeapon("RW61 RA", {								-- id
 	seekcone   = 35,									-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
 	viewcone   = 55,									-- getting outside this cone will break the lock.  Divided by 2.
 
-	agility    = 1,										-- multiplier for missile turn-rate.
 	ghosttime  = 0.3,									-- Time where this missile will be unable to hit surfaces, in seconds
 
 	armdelay   = 0.00									-- minimum fuse arming delay

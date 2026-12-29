@@ -52,12 +52,6 @@ ACE.RegisterWeapon("50kgBOMB", {						-- id
 		casing      = 0.05,						-- thickness of missile casing, cm
 		armour      = 25,						-- effective armour thickness of casing, in mm
 		propweight  = 0,							-- motor mass - motor casing
-		thrust      = 1,							-- average thrust - kg * in/s ^ 2
-		burnrate    = 1,							-- cm ^ 3/s at average chamber pressure
-		starterpct  = 1,							-- percentage of the propellant consumed in the starter motor.
-		minspeed    = 1,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef    = 0.003,						-- drag coefficient of the missile
-		finmul      = 0.004,						-- fin multiplier (mostly used for unpropelled guidance)
 		penmul      = math.sqrt(0.05)			-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -113,12 +107,6 @@ ACE.RegisterWeapon("100kgBOMB", {						-- id
 		casing      = 0.1,						-- thickness of missile casing, cm
 		armour      = 25,						-- effective armour thickness of casing, in mm
 		propweight  = 0,							-- motor mass - motor casing
-		thrust      = 1,							-- average thrust - kg * in/s ^ 2
-		burnrate    = 1,							-- cm ^ 3/s at average chamber pressure
-		starterpct  = 1,							-- percentage of the propellant consumed in the starter motor.
-		minspeed    = 1,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef    = 0.003,						-- drag coefficient of the missile
-		finmul      = 0.004,						-- fin multiplier (mostly used for unpropelled guidance)
 		penmul      = math.sqrt(0.05)			-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -173,12 +161,6 @@ ACE.RegisterWeapon("250kgBOMB", {						-- id
 		casing      = 0.15,						-- thickness of missile casing, cm
 		armour      = 25,						-- effective armour thickness of casing, in mm
 		propweight  = 0,							-- motor mass - motor casing
-		thrust      = 1,							-- average thrust - kg * in/s ^ 2
-		burnrate    = 1,							-- cm ^ 3/s at average chamber pressure
-		starterpct  = 1,							-- percentage of the propellant consumed in the starter motor.
-		minspeed    = 1,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef    = 0.003,						-- drag coefficient of the missile
-		finmul      = 0.004,						-- fin multiplier (mostly used for unpropelled guidance)
 		penmul      = math.sqrt(0.05)			-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -233,12 +215,6 @@ ACE.RegisterWeapon("500kgBOMB", {						-- id
 		casing      = 0.2,						-- thickness of missile casing, cm
 		armour      = 25,						-- effective armour thickness of casing, in mm
 		propweight  = 0,							-- motor mass - motor casing
-		thrust      = 1,							-- average thrust - kg * in/s ^ 2
-		burnrate    = 1,							-- cm ^ 3/s at average chamber pressure
-		starterpct  = 1,							-- percentage of the propellant consumed in the starter motor.
-		minspeed    = 1,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef    = 0.003,						-- drag coefficient of the missile
-		finmul      = 0.004,						-- fin multiplier (mostly used for unpropelled guidance)
 		penmul      = math.sqrt(0.05)			-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -290,12 +266,6 @@ ACE.RegisterWeapon("1000kgBOMB", {					-- id
 		casing      = 0.1,						-- thickness of missile casing, cm
 		armour      = 25,						-- effective armour thickness of casing, in mm
 		propweight  = 0,							-- motor mass - motor casing
-		thrust      = 1,							-- average thrust - kg * in/s ^ 2
-		burnrate    = 1,							-- cm ^ 3/s at average chamber pressure
-		starterpct  = 1,							-- percentage of the propellant consumed in the starter motor.
-		minspeed    = 1,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef    = 0.003,						-- drag coefficient of the missile
-		finmul      = 0.004,						-- fin multiplier (mostly used for unpropelled guidance)
 		penmul      = math.sqrt(0.08)			-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -347,12 +317,6 @@ ACE.RegisterWeapon("100kgGBOMB", {					-- id
 		casing      = 0.1,						-- thickness of missile casing, cm
 		armour      = 25,						-- effective armour thickness of casing, in mm
 		propweight  = 0,							-- motor mass - motor casing
-		thrust      = 1,							-- average thrust - kg * in/s ^ 2
-		burnrate    = 1,							-- cm ^ 3/s at average chamber pressure
-		starterpct  = 1,							-- percentage of the propellant consumed in the starter motor.
-		minspeed    = 500,						-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef    = 0.002,						-- drag coefficient of the missile
-		finmul      = 0.05,						-- fin multiplier (mostly used for unpropelled guidance)
 		penmul      = math.sqrt(0.05)			-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -409,12 +373,6 @@ ACE.RegisterWeapon("250kgGBOMB", {					-- id
 		casing      = 0.2,						-- thickness of missile casing, cm
 		armour      = 25,						-- effective armour thickness of casing, in mm
 		propweight  = 0,							-- motor mass - motor casing
-		thrust      = 1,							-- average thrust - kg * in/s ^ 2
-		burnrate    = 1,							-- cm ^ 3/s at average chamber pressure
-		starterpct  = 1,							-- percentage of the propellant consumed in the starter motor.
-		minspeed    = 500,						-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef    = 0.002,						-- drag coefficient of the missile
-		finmul      = 0.05,						-- fin multiplier (mostly used for unpropelled guidance)
 		penmul      = math.sqrt(0.05)			-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 

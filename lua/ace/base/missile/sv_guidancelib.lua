@@ -147,7 +147,7 @@ end
 
 --[[
 	Aims ahead of a moving target, by its velocity times the time the missile needs to close in.
-	Only for ordnance on the ported flight model, and not while it is still on the rack.
+	Returns the position untouched until the missile is launched.
 ]]--
 function Lib.LeadTarget(self, missile, targetPos)
 	local state = missile.FlightState

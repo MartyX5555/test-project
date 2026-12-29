@@ -57,12 +57,6 @@ ACE.RegisterWeapon("WalleyeGBU", {						-- id
 		casing		= 0.3,							-- thickness of missile casing, cm
 		armour		= 13,							-- effective armour thickness of casing, in mm
 		propweight	= 1,							-- motor mass - motor casing
-		thrust		= 1,
-		burnrate	= 1,							-- cm ^ 3/s at average chamber pressure
-		starterpct	= 0.005,						-- percentage of the propellant consumed in the starter motor.
-		minspeed	= 500,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef	= 0.001,						-- drag coefficient of the missile
-		finmul		= 0.02,							-- fin multiplier (mostly used for unpropelled guidance)
 		penmul	= math.sqrt(0.2)				-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -79,7 +73,6 @@ ACE.RegisterWeapon("WalleyeGBU", {						-- id
 	seekcone	= 90,							-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
 	viewcone	= 120,							-- getting outside this cone will break the lock.  Divided by 2.
 
-	agility	= 2,								-- multiplier for missile turn-rate.
 	ghosttime	= 0.5,							-- Time where this missile will be unable to hit surfaces, in seconds
 	armdelay	= 0.00								-- minimum fuse arming delay
 } )
@@ -121,12 +114,6 @@ ACE.RegisterWeapon("227kgGBU", {						-- id
 		casing		= 0.5,							-- thickness of missile casing, cm
 		armour		= 12,							-- effective armour thickness of casing, in mm
 		propweight	= 0,							-- motor mass - motor casing
-		thrust		= 1,							-- average thrust - kg * in/s ^ 2
-		burnrate	= 1,							-- cm ^ 3/s at average chamber pressure
-		starterpct	= 0.005,						-- percentage of the propellant consumed in the starter motor.
-		minspeed	= 1,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef	= 0.002,						-- drag coefficient of the missile
-		finmul		= 0.02,							-- fin multiplier (mostly used for unpropelled guidance)
 		penmul	= math.sqrt(0.05)				-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -142,7 +129,6 @@ ACE.RegisterWeapon("227kgGBU", {						-- id
 	seekcone	= 60,							-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
 	viewcone	= 60,							-- getting outside this cone will break the lock.  Divided by 2.
 
-	agility	= 1,								-- multiplier for missile turn-rate.
 	ghosttime	= 0.5,									-- Time where this missile will be unable to hit surfaces, in seconds
 	armdelay	= 0.00								-- minimum fuse arming delay
 } )
@@ -184,12 +170,6 @@ ACE.RegisterWeapon("454kgGBU", {						-- id
 		casing		= 0.5,							-- thickness of missile casing, cm
 		armour		= 14,							-- effective armour thickness of casing, in mm
 		propweight	= 0,							-- motor mass - motor casing
-		thrust		= 1,							-- average thrust - kg * in/s ^ 2
-		burnrate	= 1,							-- cm ^ 3/s at average chamber pressure
-		starterpct	= 0.005,						-- percentage of the propellant consumed in the starter motor.
-		minspeed	= 1,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef	= 0.002,						-- drag coefficient of the missile
-		finmul		= 0.02,							-- fin multiplier (mostly used for unpropelled guidance)
 		penmul	= math.sqrt(0.04)				-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -205,7 +185,6 @@ ACE.RegisterWeapon("454kgGBU", {						-- id
 	seekcone	= 60,							-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
 	viewcone	= 60,							-- getting outside this cone will break the lock.  Divided by 2.
 
-	agility	= 1,								-- multiplier for missile turn-rate.
 	ghosttime	= 0.5,							-- Time where this missile will be unable to hit surfaces, in seconds
 	armdelay	= 0.00								-- minimum fuse arming delay
 } )
@@ -245,12 +224,6 @@ ACE.RegisterWeapon("909kgGBU", {						-- id
 		casing		= 0.5,							-- thickness of missile casing, cm
 		armour		= 28,							-- effective armour thickness of casing, in mm
 		propweight	= 0,							-- motor mass - motor casing
-		thrust		= 1,							-- average thrust - kg * in/s ^ 2
-		burnrate	= 1,							-- cm ^ 3/s at average chamber pressure
-		starterpct	= 0.005,						-- percentage of the propellant consumed in the starter motor.
-		minspeed	= 1,							-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef	= 0.002,						-- drag coefficient of the missile
-		finmul		= 0.01,							-- fin multiplier (mostly used for unpropelled guidance)
 		penmul	= math.sqrt(0.09)				-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -265,7 +238,6 @@ ACE.RegisterWeapon("909kgGBU", {						-- id
 	seekcone	= 60,							-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
 	viewcone	= 60,							-- getting outside this cone will break the lock.  Divided by 2.
 
-	agility	= 1,								-- multiplier for missile turn-rate.
 	ghosttime	= 0.5,							-- Time where this missile will be unable to hit surfaces, in seconds
 	armdelay	= 0.00								-- minimum fuse arming delay
 } )

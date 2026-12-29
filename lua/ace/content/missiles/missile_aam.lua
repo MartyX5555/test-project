@@ -30,7 +30,6 @@ ACE.RegisterWeapon("AIM-9 AAM", {								-- id
 	year             = 1953,
 	modeldiameter    = 13.66,
 	bodydiameter     = 6.1, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
-	rotmult          = 0.5,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -55,13 +54,6 @@ ACE.RegisterWeapon("AIM-9 AAM", {								-- id
 		casing            = 0.1,							-- thickness of missile casing, cm
 		armour            = 10,							-- effective armour thickness of casing, in mm
 		propweight        = 1,								-- motor mass - motor casing
-		thrust            = 25000,							-- average thrust - kg * in/s ^ 2	--was 100000
-		burnrate          = 700,							-- cm ^ 3/s at average chamber pressure	--was 650
-		starterpct        = 0.1,							-- percentage of the propellant consumed in the starter motor.  --was 0.2
-		minspeed          = 12000,							-- minimum speed beyond which the fins work at 100% efficiency. Affects how agility is applied only
-		dragcoef          = 0.002,							-- drag coefficient while falling
-		dragcoefflight    = 0.03,							-- drag coefficient during flight
-		finmul            = 0.025							-- fin multiplier (mostly used for unpropelled guidance)
 	},
 
 	ent        = "ace_rack",				-- A workaround ent which spawns an appropriate rack for the missile.
@@ -81,7 +73,6 @@ ACE.RegisterWeapon("AIM-9 AAM", {								-- id
 	irccm              = 0.8,		-- Flare resistance, 0 = none, 1 = immune
 	locktime           = 0.8,		-- Seconds needed to acquire a full lock
 
-	agility            = 3,									-- multiplier for missile turn-rate.	--was 5
 	armdelay           = 0.00,								-- minimum fuse arming delay		--was 0.4
 	guidelay           = 0.25,								-- Required time (in seconds) for missile to start guiding at target once launched
 	ghosttime          = 0.075,									-- Time where this missile will be unable to hit surfaces, in seconds
@@ -103,7 +94,6 @@ ACE.RegisterWeapon("AIM-120 AAM", {							-- id
 	rofmod           = 0.35,
 	modeldiameter    = 20.41,						-- in cm
 	bodydiameter     = 8.9, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
-	rotmult          = 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -128,13 +118,6 @@ ACE.RegisterWeapon("AIM-120 AAM", {							-- id
 		casing            = 0.1,							-- thickness of missile casing, cm
 		armour            = 10,							-- effective armour thickness of casing, in mm
 		propweight        = 1,								-- motor mass - motor casing
-		thrust            = 50000,							-- average thrust - kg * in/s ^ 2	--was 25000
-		burnrate          = 700,							-- cm ^ 3/s at average chamber pressure	--was 450
-		starterpct        = 0.02,							-- percentage of the propellant consumed in the starter motor.
-		minspeed          = 23000,							-- minimum speed beyond which the fins work at 100% efficiency	--was 3000
-		dragcoef          = 0.002,							-- drag coefficient while falling
-		dragcoefflight    = 0.05,							-- drag coefficient during flight
-		finmul            = 0.025							-- fin multiplier (mostly used for unpropelled guidance)
 	},
 
 	ent        = "ace_rack",				-- A workaround ent which spawns an appropriate rack for the missile.
@@ -153,7 +136,6 @@ ACE.RegisterWeapon("AIM-120 AAM", {							-- id
 	locktime           = 0.8,		-- Seconds needed to acquire a full lock
 	pitbullrange       = 12000,		-- Distance in units where the missile switches from datalink to its own radar
 
-	agility            = 3,									-- multiplier for missile turn-rate. -- was 2
 	armdelay           = 0.00,								-- minimum fuse arming delay --was 0.3
 	guidelay           = 0.25,								-- Required time (in seconds) for missile to start guiding at target once launched
 	ghosttime          = 0.075,									-- Time where this missile will be unable to hit surfaces, in seconds
@@ -176,7 +158,6 @@ ACE.RegisterWeapon("AIM-54 AAM", {							-- id
 	rofmod           = 0.32,
 	modeldiameter    = 22,86,
 	bodydiameter     = 15.4, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
-	rotmult          = 6,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -201,13 +182,6 @@ ACE.RegisterWeapon("AIM-54 AAM", {							-- id
 		casing            = 0.1,							-- thickness of missile casing, cm
 		armour            = 10,							-- effective armour thickness of casing, in mm
 		propweight        = 5,								-- motor mass - motor casing
-		thrust            = 140000,						-- average thrust - kg * in/s ^ 2	--was 10000
-		burnrate          = 200,							-- cm ^ 3/s at average chamber pressure	--was 800
-		starterpct        = 0.1,							-- percentage of the propellant consumed in the starter motor.
-		minspeed          = 32000,							-- minimum speed beyond which the fins work at 100% efficiency  --was 1000
-		dragcoef          = 0.01,							-- drag coefficient while falling
-		dragcoefflight    = 0.1,							-- drag coefficient during flight
-		finmul            = 0.05							-- fin multiplier (mostly used for unpropelled guidance)
 	},
 
 	ent                = "ace_rack",				-- A workaround ent which spawns an appropriate rack for the missile.
@@ -223,7 +197,6 @@ ACE.RegisterWeapon("AIM-54 AAM", {							-- id
 	locktime           = 1.2,		-- Seconds needed to acquire a full lock
 	pitbullrange       = 18000,		-- Distance in units where the missile switches from datalink to its own radar
 
-	agility            = 3,									-- multiplier for missile turn-rate.  --was 0.7
 	armdelay           = 0.00,								-- minimum fuse arming delay --was 0.3
 	guidelay           = 0.5,								-- Required time (in seconds) for missile to start guiding at target once launched
 	ghosttime          = 0.05,									-- Time where this missile will be unable to hit surfaces, in seconds

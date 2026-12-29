@@ -55,13 +55,6 @@ ACE.RegisterWeapon("40mmFFAR", { --id
 		casing	= 0.2,		-- thickness of missile casing, cm
 		armour	= 5,			-- effective armour thickness of casing, in mm
 		propweight  = 0.2,		-- motor mass - motor casing
-		thrust	= 10000,		-- average thrust - kg * in/s ^ 2
-		burnrate	= 120,		-- cm ^ 3/s at average chamber pressure
-		starterpct  = 0.15,		-- percentage of the propellant consumed in the starter motor.
-		minspeed	= 5000,		-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef	= 0.001,		-- drag coefficient while falling
-		dragcoefflight  = 0.02,				-- drag coefficient during flight
-		finmul	= 0.003,		-- fin multiplier (mostly used for unpropelled guidance)
 		penmul	= math.sqrt(1)
 	},
 
@@ -116,13 +109,6 @@ ACE.RegisterWeapon("70mmFFAR", { --id
 		casing	= 0.2,		-- thickness of missile casing, cm
 		armour	= 8,			-- effective armour thickness of casing, in mm
 		propweight  = 0.7,		-- motor mass - motor casing
-		thrust	= 15000,		-- average thrust - kg * in/s ^ 2
-		burnrate	= 300,		-- cm ^ 3/s at average chamber pressure
-		starterpct  = 0.15,
-		minspeed	= 4000,		-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef	= 0.001,		-- drag coefficient while falling
-		dragcoefflight  = 0.02,				-- drag coefficient during flight
-		finmul	= 0.004,			-- fin multiplier (mostly used for unpropelled guidance)
 		penmul	= math.sqrt(0.8)	-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -132,7 +118,6 @@ ACE.RegisterWeapon("70mmFFAR", { --id
 
 	racks	= {["70mm7xPOD"] = true},	-- a whitelist for racks that this missile can load into.  can also be a 'function(bulletData, rackEntity) return boolean end'
 
-	agility	= 0.08,	-- multiplier for missile turn-rate.
 
 	seekcone	= 30,	-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)	--was 25
 	viewcone	= 30,	-- getting outside this cone will break the lock.  Divided by 2.

@@ -29,7 +29,6 @@ ACE.RegisterWeapon("SPG-9 ASR", { --id
 	year             = 1962,
 	rofmod           = 0.4,
 	roundclass       = "Rocket",
-	rotmult          = 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 	modeldiameter    = 5,
 
 	round	= {
@@ -55,13 +54,6 @@ ACE.RegisterWeapon("SPG-9 ASR", { --id
 		casing            = 0.08,		-- thickness of missile casing, cm
 		armour            = 4,			-- effective armour thickness of casing, in mm
 		propweight        = 0.5,		-- motor mass - motor casing
-		thrust            = 120000,	-- average thrust - kg * in/s ^ 2 very high but only burns a brief moment, most of which is in the tube
-		burnrate          = 1200,		-- cm ^ 3/s at average chamber pressure
-		starterpct        = 0.72,
-		minspeed          = 900,		-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoefflight    = 0.05,				-- drag coefficient during flight
-		dragcoef          = 0.001,		-- drag coefficient while falling
-		finmul            = 0.02,		-- fin multiplier (mostly used for unpropelled guidance)
 		penmul            = math.sqrt(0.3)	-- 215.9 HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 
 	},
@@ -90,7 +82,6 @@ ACE.RegisterWeapon("RS82 ASR", { --id
 	year             = 1933,
 	rofmod           = 0.07,
 	roundclass       = "Rocket",
-	rotmult          = 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 	modeldiameter    = 4,
 	bodydiameter     = 4.8, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
@@ -117,13 +108,6 @@ ACE.RegisterWeapon("RS82 ASR", { --id
 		casing            = 0.2,		-- thickness of missile casing, cm
 		armour            = 5,			-- effective armour thickness of casing, in mm
 		propweight        = 0.7,		-- motor mass - motor casing
-		thrust            = 15000,		-- average thrust - kg * in/s ^ 2
-		burnrate          = 800,		-- cm ^ 3/s at average chamber pressure
-		starterpct        = 0.15,
-		minspeed          = 6000,		-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef          = 0.002,		-- drag coefficient while falling
-		dragcoefflight    = 0.025,				-- drag coefficient during flight
-		finmul            = 0.008,			-- fin multiplier (mostly used for unpropelled guidance)
 		penmul            = math.sqrt(0.115)	--  139 HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -151,7 +135,6 @@ ACE.RegisterWeapon("Zuni ASR", { --id
 	year             = 1957,
 	rofmod           = 0.5,
 	roundclass       = "Rocket",
-	rotmult          = 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 	modeldiameter    = 5.26,
 	bodydiameter     = 6.7, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
@@ -180,13 +163,6 @@ ACE.RegisterWeapon("Zuni ASR", { --id
 		casing            = 0.2,
 		armor             = 10,
 		propweight        = 0.7,
-		thrust            = 24000,
-		burnrate          = 1000,
-		starterpct        = 0.2,
-		minspeed          = 8000,
-		dragcoef          = 0.0001,
-		dragcoefflight    = 0.001,
-		finmul            = 0.0001,
 		penmul            = math.sqrt(0.115)
 	},
 	ent        = "ace_rack",
@@ -213,7 +189,6 @@ ACE.RegisterWeapon("HVAR ASR", { --id
 	year             = 1933,
 	rofmod           = 0.5,
 	roundclass       = "Rocket",
-	rotmult          = 1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 	modeldiameter    = 12,
 	bodydiameter     = 7, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
@@ -240,13 +215,6 @@ ACE.RegisterWeapon("HVAR ASR", { --id
 		casing            = 0.2,		-- thickness of missile casing, cm
 		armour            = 8,			-- effective armour thickness of casing, in mm
 		propweight        = 0.7,		-- motor mass - motor casing
-		thrust            = 25000,		-- average thrust - kg * in/s ^ 2
-		burnrate          = 600,		-- cm ^ 3/s at average chamber pressure
-		starterpct        = 0.15,
-		minspeed          = 5000,		-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef          = 0.002,		-- drag coefficient while falling
-		dragcoefflight    = 0.02,				-- drag coefficient during flight
-		finmul            = 0.01,		-- fin multiplier (mostly used for unpropelled guidance)
 		penmul            = math.sqrt(0.115)	-- 215.9 HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -274,7 +242,6 @@ ACE.RegisterWeapon("S-24 ASR", { --id
 	year             = 1960,
 	rofmod           = 0.4,
 	roundclass       = "Rocket",
-	rotmult          = 360,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 	modeldiameter    = 18,
 	bodydiameter     = 11, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
@@ -301,13 +268,6 @@ ACE.RegisterWeapon("S-24 ASR", { --id
 		casing            = 0.3,					-- thickness of missile casing, cm
 		armour            = 10,					-- effective armour thickness of casing, in mm
 		propweight        = 20,					-- motor mass - motor casing
-		thrust            = 9000,					-- average thrust - kg * in/s ^ 2
-		burnrate          = 2000,					-- cm ^ 3/s at average chamber pressure
-		starterpct        = 0.15,
-		minspeed          = 10000,					-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef          = 0.001,					-- drag coefficient while falling
-		dragcoefflight    = 0.01,				-- drag coefficient during flight
-		finmul            = 0.5,					-- fin multiplier (mostly used for unpropelled guidance)
 		penmul            = math.sqrt(0.115)		-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 

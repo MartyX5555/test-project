@@ -28,7 +28,6 @@ ACE.RegisterWeapon("FIM-92 SAM", {								-- id
 	modeldiameter    = 3,									-- in cm
 	year             = 1978,
 	rofmod           = 0.15,
-	rotmult          = 0.1,	-- Adjust this if you see that your missile falls too quickly. 0 to deny falling
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -53,13 +52,6 @@ ACE.RegisterWeapon("FIM-92 SAM", {								-- id
 		casing            = 0.5,								-- thickness of missile casing, cm
 		armour            = 5,									-- effective armour thickness of casing, in mm
 		propweight        = 1.5,								-- motor mass - motor casing
-		thrust            = 7000,								-- average thrust - kg * in/s ^ 2		--was 120000
-		burnrate          = 1000,		--1000					-- cm ^ 3/s at average chamber pressure
-		starterpct        = 0.1,								-- percentage of the propellant consumed in the starter motor.  --was 0.2
-		minspeed          = 10000,								-- minimum speed beyond which the fins work at 100% efficiency  --was 15000
-		dragcoef          = 0.005,								-- drag coefficient while falling						--was 0.001
-		dragcoefflight    = 0.006,							-- drag coefficient during flight
-		finmul            = 0.05								-- fin multiplier (mostly used for unpropelled guidance)	--was 0.02
 	},
 
 	ent        = "ace_rack",					-- A workaround ent which spawns an appropriate rack for the missile.
@@ -78,7 +70,6 @@ ACE.RegisterWeapon("FIM-92 SAM", {								-- id
 	irccm              = 0.6,		-- Flare resistance, 0 = none, 1 = immune
 	locktime           = 1,		-- Seconds needed to acquire a full lock
 
-	agility            = 3,										-- multiplier for missile turn-rate.		--was 1
 	armdelay           = 0.00,									-- minimum fuse arming delay		-was 0.3
 	guidelay           = 0,									-- Required time (in seconds) for missile to start guiding at target once launched
 	ghosttime          = 0.5,									-- Time where this missile will be unable to hit surfaces, in seconds
@@ -99,7 +90,6 @@ ACE.RegisterWeapon("Mistral SAM", {								-- id
 	modeldiameter    = 3,									-- in cm
 	year             = 1974,
 	rofmod           = 0.15,
-	rotmult          = 0.25,
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -124,13 +114,6 @@ ACE.RegisterWeapon("Mistral SAM", {								-- id
 		casing            = 0.01,								-- thickness of missile casing, cm
 		armour            = 5,									-- effective armour thickness of casing, in mm
 		propweight        = 1.5,								-- motor mass - motor casing
-		thrust            = 9000,								-- average thrust - kg * in/s ^ 2		--was 120000
-		burnrate          = 850,	-- 850							-- cm ^ 3/s at average chamber pressure
-		starterpct        = 0.1,								-- percentage of the propellant consumed in the starter motor.  --was 0.2
-		minspeed          = 17000,								-- minimum speed beyond which the fins work at 100% efficiency  --was 15000
-		dragcoef          = 0.0035,								-- drag coefficient while falling
-		dragcoefflight    = 0.005,								-- drag coefficient during flight
-		finmul            = 0.05								-- fin multiplier (mostly used for unpropelled guidance)
 	},
 
 	ent        = "ace_rack",						-- A workaround ent which spawns an appropriate rack for the missile.
@@ -147,7 +130,6 @@ ACE.RegisterWeapon("Mistral SAM", {								-- id
 	irccm      = 0.7,		-- Flare resistance, 0 = none, 1 = immune
 	locktime   = 1.2,		-- Seconds needed to acquire a full lock
 
-	agility    = 2,											-- multiplier for missile turn-rate.		--was 1
 	guidelay   = 0,										-- Required time (in seconds) for missile to start guiding at target once launched
 	ghosttime  = 0.5,									-- Time where this missile will be unable to hit surfaces, in seconds
 	armdelay   = 0.00										-- minimum fuse arming delay		-was 0.3
@@ -168,7 +150,6 @@ ACE.RegisterWeapon("Strela-1 SAM", {								-- id
 	rofmod           = 0.3,
 	modeldiameter    = 10,
 	bodydiameter     = 7.3, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
-	rotmult          = 1,
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -193,13 +174,6 @@ ACE.RegisterWeapon("Strela-1 SAM", {								-- id
 		casing            = 0.05,								-- thickness of missile casing, cm
 		armour            = 10,								-- effective armour thickness of casing, in mm
 		propweight        = 1,									-- motor mass - motor casing
-		thrust            = 4900,								-- average thrust - kg * in/s ^ 2									--was 3800
-		burnrate          = 250,								-- cm ^ 3/s at average chamber pressure						--was 400
-		starterpct        = 0.05,								-- percentage of the propellant consumed in the starter motor.
-		minspeed          = 10000,								-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef          = 0.01,								-- drag coefficient while falling
-		dragcoefflight    = 0.01,								-- drag coefficient during flight			--was 0
-		finmul            = 0.15								-- fin multiplier (mostly used for unpropelled guidance)		--was 0.03
 	},
 
 	ent			= "ace_rack",					-- A workaround ent which spawns an appropriate rack for the missile.
@@ -217,7 +191,6 @@ ACE.RegisterWeapon("Strela-1 SAM", {								-- id
 	irccm              = 0,		-- Flare resistance, 0 = none, 1 = immune
 	seekreduction      = 0.3,		-- Fraction of the seek cone used to track once locked
 
-	agility            = 1,										-- multiplier for missile turn-rate.	--was 1.5
 	armdelay           = 0.00,									-- minimum fuse arming delay
 	guidelay           = 0.75,									-- Required time (in seconds) for missile to start guiding at target once launched
 	ghosttime          = 0.5,									-- Time where this missile will be unable to hit surfaces, in seconds
@@ -238,7 +211,6 @@ ACE.RegisterWeapon("9M311 SAM", {										-- id
 	year             = 1982,
 	rofmod           = 0.3,
 	modeldiameter    = 3 * 2.54,
-	rotmult          = 1,
 
 	round = {
 		-- ACE dev flight model (m/s, seconds, degrees)
@@ -263,13 +235,6 @@ ACE.RegisterWeapon("9M311 SAM", {										-- id
 		casing            = 0.1,								-- thickness of missile casing, cm
 		armour            = 5,									-- effective armour thickness of casing, in mm
 		propweight        = 0.8,								-- motor mass - motor casing
-		thrust            = 17000,								-- average thrust - kg * in/s ^ 2
-		burnrate          = 400,								-- cm ^ 3/s at average chamber pressure
-		starterpct        = 0.2,								-- percentage of the propellant consumed in the starter motor.
-		minspeed          = 17000,								-- minimum speed beyond which the fins work at 100% efficiency
-		dragcoef          = 0.011,								-- drag coefficient while falling
-		dragcoefflight    = 0.01,								-- drag coefficient during flight
-		finmul            = 0.01,								-- fin multiplier (mostly used for unpropelled guidance)
 		penmul            = math.sqrt(8.8)						-- HEAT velocity multiplier. Squared relation to penetration (math.sqrt(2) means 2x pen)
 	},
 
@@ -284,7 +249,6 @@ ACE.RegisterWeapon("9M311 SAM", {										-- id
 	seekcone           = 6,									-- getting inside this cone will get you locked.  Divided by 2 ('seekcone = 40' means 80 degrees total.)
 	viewcone           = 70,									-- getting outside this cone will break the lock.  Divided by 2.
 
-	agility            = 0.8,										-- multiplier for missile turn-rate.
 	armdelay           = 0.00,									-- minimum fuse arming delay
 	guidelay           = 0,									-- Required time (in seconds) for missile to start guiding at target once launched
 	ghosttime          = 0.5,									-- Time where this missile will be unable to hit surfaces, in seconds
