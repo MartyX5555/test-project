@@ -90,6 +90,7 @@ function MakeACE_TrackingRadar(Owner, Pos, Angle, Id)
 	ACE.SetEntityOwner(Radar, Owner)
 
 	Radar.Burnthrough = radar.burnthrough or 0
+	Radar.ChaffResistance = radar.chaffresistance or 0
 	Radar:SetModelEasy(radar.model)
 
 	Radar:SetNW2String( "WireName", Radar.ACEName )
@@ -226,6 +227,12 @@ function ENT:Think()
 		self.ClosestToBeam  = -1
 		local besterr = math.huge --Hugh mungus number
 
+		local strips = {}
+		for ent in pairs(ScanArray) do
+			if IsValid(ent) and ent.IsChaff then strips[#strips + 1] = ent end
+		end
+		local chaffClouds = ACE.GuidanceLib.ChaffClouds(strips)
+
 
 		for scanEnt, _ in pairs(ScanArray) do
 
@@ -328,7 +335,6 @@ function ENT:Think()
 						table.insert(ownArray , NickName)
 						local offset = randinac * errorFromAng * 2000 + randinac * ((entpos - thisPos):Length() * (self.InaccuracyMul * 0.8 + GCdis * 0.1 ))
 						local detectedPos = entpos + offset * (1 + jam / 2)
-						table.insert(posArray, detectedPos) --3
 
 						--IDK if this is more intensive than length
 						local finalvel = Vector(0,0,0)
@@ -338,6 +344,14 @@ function ENT:Think()
 							finalvel = Vector(math.Clamp(finalvel.x,-7000,7000),math.Clamp(finalvel.y,-7000,7000),math.Clamp(finalvel.z,-7000,7000))
 						end
 
+						-- chaff near a notching target drags the contact towards the cloud, which barely moves
+						local cloud, drag = ACE.GuidanceLib.ChaffDrag(chaffClouds, scanEnt, thisPos, self.ChaffResistance or 0)
+						if cloud then
+							detectedPos = LerpVector(drag, detectedPos, cloud.pos)
+							finalvel = finalvel * (1 - drag)
+						end
+
+						table.insert(posArray, detectedPos) --3
 						table.insert(velArray,finalvel)
 						trackedTargets[scanEnt] = { Pos = detectedPos, Vel = finalvel, LastDetection = curTime }
 

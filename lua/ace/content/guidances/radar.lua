@@ -75,17 +75,6 @@ local function FindBestChaff(self, missile, missilePos, refDir, effSeekCone)
 	return bestEnt, bestScore
 end
 
--- Flying across the seeker's line of sight hides the target among the clutter
-local function IsNotching(target, missilePos)
-	local vel = target:GetVelocity()
-	local speed = vel:Length()
-	if speed < ACE.ChaffNotchMinSpeed then return false end
-
-	local los = (target:GetPos() - missilePos):GetNormalized()
-
-	return math.abs(vel:Dot(los)) < speed * ACE.ChaffNotchRatio
-end
-
 -- A real target has a signature of 1, so a locked seeker only leaves it for a stronger chaff cloud
 local function CheckChaffSeduction(self, missile)
 	if self.Target.IsChaff or self.LastSeek + self.SeekDelay > CurTime() then return end
@@ -96,7 +85,7 @@ local function CheckChaffSeduction(self, missile)
 	local chaff, score = FindBestChaff(self, missile, missilePos, refDir, effSeekCone)
 
 	-- The reference direction points at the locked target, so it scores the full alignment bonus
-	local needed = IsNotching(self.Target, missilePos) and ACE.ChaffNotchScore or ACE.ChaffScore
+	local needed = ACE.GuidanceLib.IsNotching(self.Target, missilePos) and ACE.ChaffNotchScore or ACE.ChaffScore
 
 	if chaff and score > needed then
 		self.Target = chaff

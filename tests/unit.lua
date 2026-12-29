@@ -327,6 +327,49 @@ suite("chaff_notch", function()
 	check(seduced(Vector(0, 900, 0)), "a jammed seeker still falls for chaff when the target beams")
 end)
 
+suite("radar_chaff", function()
+	base = Vector(4000, -4000, 3000) -- clear of the other suites
+	local radar = MakeACE_TrackingRadar(bot, base, angle_zero, "Large-TRACK")
+	made[#made + 1] = radar
+	radar.NextLegalCheck, radar.Legal = math.huge, true
+	radar:SetActive(true)
+	radar.InaccuracyMul = 0
+	check(radar.ChaffResistance == 0.7, "the radar takes its resistance from its definition")
+
+	local target = hotProp(base + Vector(3000, 0, 0), 0)
+	local phys = target:GetPhysicsObject()
+	phys:EnableGravity(false)
+	ACE.AddEntityToCollector(target, true)
+	local function contact(vel)
+		phys:SetVelocity(vel)
+		radar:Think()
+		local entry = radar.TrackedTargets[target]
+		return entry and entry.Pos:Distance(target:WorldSpaceCenter()) or -1, entry and entry.Vel:Length() or -1
+	end
+	local beam, closing = Vector(0, 900, 0), Vector(-900, 0, 0)
+	check(contact(beam) < 50, "a beaming target without chaff is tracked where it is")
+
+	local function strip(offset)
+		local c = ents.Create("ace_chaff")
+		c.Life, c.RadarSig = 10, 6
+		c:SetPos(base + Vector(3000, 0, 0) + offset)
+		c:Spawn()
+		c:GetPhysicsObject():EnableMotion(false)
+		made[#made + 1] = c
+		return c
+	end
+	local far = strip(Vector(0, -1500, 0))
+	check(contact(beam) < 50, "a distant cloud does nothing")
+	far:Remove()
+
+	local near = strip(Vector(0, -300, 0))
+	local moved, speed = contact(beam)
+	check(moved > 250 and speed < 100, "a near cloud drags the contact " .. moved .. " " .. speed)
+	check(contact(closing) < 50, "a closing target is filtered by its speed")
+	radar.ChaffResistance = 0.95
+	check(contact(beam) < 50, "a radar that resists enough ignores it")
+end)
+
 suite("emitters", function()
 	base = Vector(-4000, 0, 1500)
 	local a, b = spawn("ace_trackingradar", base), spawn("ace_trackingradar", base + Vector(0, 300, 0))

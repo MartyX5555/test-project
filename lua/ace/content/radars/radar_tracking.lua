@@ -13,5 +13,6 @@ ACE.RegisterTrackRadar("Large-TRACK", {
 	class		= "DIR-TRACK",
 	weight		= 600,
 	burnthrough	= 400,				--Metres at which it sees through jamming with a 5 degree cone, at full jammer strength. 0 never does
+	chaffresistance = 0.7,				--Share of a chaff cloud's signature the radar filters out, 0 to 1
 	viewcone	= 15				--sets the cone of this radar in degrees. this represents the half of the total cone, so 15 means 30 degrees in total
 } )

@@ -191,6 +191,40 @@ end
 	weigh returns how much an entity counts; those at zero or below are left out.
 	Each cloud has pos (weighted centre), weight and ents, the first being the one that started it.
 ]]--
+-- Flying across an observer's line of sight hides the target among the clutter
+function Lib.IsNotching(target, observerPos)
+	local vel = target:GetVelocity()
+	local speed = vel:Length()
+	if speed < ACE.ChaffNotchMinSpeed then return false end
+
+	local los = (target:GetPos() - observerPos):GetNormalized()
+
+	return math.abs(vel:Dot(los)) < speed * ACE.ChaffNotchRatio
+end
+
+--[[
+	The chaff cloud that drags a radar contact away from a notching target, and how far it
+	drags it, 0..1. resistance 0..1 is the share of the cloud's signature the radar filters out.
+]]
+function Lib.ChaffDrag(clouds, target, radarPos, resistance)
+	if not clouds[1] or not Lib.IsNotching(target, radarPos) then return end
+
+	local pos = target:WorldSpaceCenter()
+	local best, bestSig = nil, ACE.ChaffMinSignature
+
+	for _, cloud in ipairs(clouds) do
+		local sig = cloud.sig * (1 - resistance)
+
+		if sig >= bestSig and cloud.pos:Distance(pos) <= ACE.RadarChaffRange then
+			best, bestSig = cloud, sig
+		end
+	end
+
+	if not best then return end
+
+	return best, math.min(bestSig / ACE.RadarChaffFullSignature, 1)
+end
+
 function Lib.Cluster(entities, radius, weigh)
 	local radiusSqr = radius * radius
 	local clusters = {}
