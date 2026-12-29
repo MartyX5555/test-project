@@ -1,5 +1,5 @@
 
-ACE.AmmoBlacklist.FLR = { "AC", "AL", "C", "HMG", "HW", "MG", "MO", "RAC", "SA", "SC", "SAM", "AAM", "ASM", "BOMB", "FFAR", "UAR", "GBU", "ECM" , "GL", "RM", "AR", "SBC", "ATR", "SL", "ATGM", "ARTY"}
+ACE.AmmoBlacklist.FLR = { "AC", "AL", "C", "HMG", "HW", "MG", "MO", "RAC", "SA", "SC", "SAM", "AAM", "ASM", "BOMB", "FFAR", "UAR", "GBU", "ECM" , "GL", "RM", "AR", "SBC", "ATR", "ATGM", "ARTY"}
 
 local Round = {}
 
@@ -44,6 +44,9 @@ function Round.convert( _, PlayerData )
 	PlayerData.Tracer        = PlayerData.Tracer		or 0
 	PlayerData.TwoPiece      = PlayerData.TwoPiece	or 0
 	PlayerData.FillerVol         = PlayerData.FillerVol or 0
+
+	-- some launchers take shorter countermeasure rounds than their other ammo
+	Data.MaxLength = ACE.Weapons.Guns[PlayerData.RoundGunClass].round.countermeasurelength
 
 	PlayerData, Data, ServerData, GUIData = ACE.RoundBaseGunpowder( PlayerData, Data, ServerData, GUIData )
 

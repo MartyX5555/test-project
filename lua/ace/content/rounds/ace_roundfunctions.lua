@@ -26,7 +26,7 @@ do
 		local BulletMax = ACE.Weapons["Guns"][PlayerData["RoundGunClass"]]["round"]
 		local Type = PlayerData.RoundType or ""
 
-		GUIData.MaxTotalLength    = BulletMax.maxlength * (Data.LengthAdj or 1)
+		GUIData.MaxTotalLength    = (Data.MaxLength or BulletMax.maxlength) * (Data.LengthAdj or 1)
 
 		Data.Caliber              = ACE.Weapons["Guns"][PlayerData["RoundGunClass"]]["caliber"]
 		Data.FrArea               = PI * (Data.Caliber / 2) ^ 2

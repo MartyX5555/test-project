@@ -22,7 +22,7 @@ ACE.RegisterWeapon("40mmFGL", { --id
 	caliber = 4.0,
 	weight = 75,
 	magsize = 30,
-	magreload = 40,
+	magreload = 30,
 	year = 1970,
 	round = {
 		maxlength = 9,

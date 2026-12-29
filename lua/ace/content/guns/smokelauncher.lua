@@ -58,6 +58,7 @@ ACE.RegisterWeapon("40mmCL", { --id
 	year		= 1975,
 	round = {
 		maxlength	= 17.5,
-		propweight	= 0.001
+		propweight	= 0.001,
+		countermeasurelength = 9	-- flares and chaff are capped to a 40mmFGL round
 	}
 } )
