@@ -96,7 +96,7 @@ local function CheckChaffSeduction(self, missile)
 	local chaff, score = FindBestChaff(self, missile, missilePos, refDir, effSeekCone)
 
 	-- The reference direction points at the locked target, so it scores the full alignment bonus
-	local needed = IsNotching(self.Target, missilePos) and ACE.ChaffNotchScore or 4
+	local needed = IsNotching(self.Target, missilePos) and ACE.ChaffNotchScore or ACE.ChaffScore
 
 	if chaff and score > needed then
 		self.Target = chaff

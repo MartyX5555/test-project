@@ -20,6 +20,8 @@ function Round.create( Gun, BulletData )
 		ent:SetAngles( BulletData.Flight:Angle() )
 		ent.Life = (BulletData.FillerMass or 1) / (ACE.ChaffBurnMultiplier * ACEM.FlareBurnMultiplier)
 		ent.RadarSig = (BulletData.FillerMass or 1) * ACE.ChaffSignatureMul
+		-- the flight direction includes the vehicle's velocity, the client's burst needs the aim alone
+		ent:SetNWVector("ACE_EjectDir", Gun:GetForward())
 		ent:Spawn()
 		ent:SetOwner( Gun )
 		ACE.SetEntityOwner(ent, ACE.GetEntityOwner(Gun))

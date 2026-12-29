@@ -273,7 +273,8 @@ suite("chaff_cloud", function()
 	local fresh = chaff(base, 2)
 	check(math.abs(fresh:GetCloudRadius() - 50) < 1 and math.abs(fresh:GetRadarSignature() - 2) < 0.02, "released small and strong")
 	local old = chaff(base, 2, ACE.ChaffBloomTime)
-	check(math.abs(old:GetCloudRadius() - 400) < 1 and math.abs(old:GetRadarSignature() - 0.6) < 0.01, "spread wide and weak")
+	check(math.abs(old:GetCloudRadius() - 400) < 1 and math.abs(old:GetRadarSignature() - 1.4) < 0.02, "spread wide and weaker")
+	check(chaff(base, 2, 10):GetRadarSignature() < 0.01, "nothing left at the end of its life")
 
 	local function pair(dist, age) return #Lib.ChaffClouds({ chaff(base, 1, age), chaff(base + Vector(dist, 0, 0), 1, age) }) end
 	check(pair(180) == 1 and pair(220) == 2, "fresh strips of a burst join")
