@@ -667,6 +667,40 @@ suite("review_fixes", function()
 	check(im.TargetVelocity == Vector(700, 0, 0), "switching target keeps the velocity")
 end)
 
+suite("rack_refill_reload", function()
+	local r = rack()
+	r:GetPhysicsObject():EnableMotion(false)
+	local function crate(offset, roundData)
+		local c = MakeACE_Ammo(bot, base + offset, angle_zero, Vector(200, 70, 70), { RoundData = roundData })
+		c:GetPhysicsObject():EnableMotion(false)
+		c.Load = true
+		made[#made + 1] = c
+		return c
+	end
+	r:Link(crate(Vector(0, 200, 0), { RoundGunClass = "AIM-9 AAM", RoundType = "HE", PropLength = 60, ProjLength = 60, FillerVol = 1000000, Tracer = 0, TwoPiece = 0, Guidance = "Infrared", Fuse = "Contact:AD=0" }))
+	r.Reloading = true
+	r:LoadMissile()
+	made[#made + 1] = r.MissilePorts[1].Missile
+	local slow = r.ReloadTime
+	local function think() r.TimeDelay = 0 r:Think() end
+	local function left() return r.ReloadEndTime - CurTime() end
+
+	local supply = crate(Vector(0, -100, 0), { RoundGunClass = "7.62mmMG", RoundType = "Refill" })
+	think()
+	check(r.ReloadTime < slow, "a supply crate shortens the reload in progress")
+	local fast = r.ReloadTime
+	r.ReloadLastThink = CurTime() - fast / 2
+	think()
+	check(math.abs(r.ReloadProgress - 0.5) < 0.05, "half loaded")
+	supply.Load = false
+	think()
+	check(math.abs(r.ReloadTime - slow) < 0.01, "losing the crate slows it again")
+	check(math.abs(left() - slow * (1 - r.ReloadProgress)) < 0.1, "the loaded part is kept")
+	r.ReloadLastThink = CurTime() - slow
+	think()
+	check(not r.Reloading, "finished")
+end)
+
 for _, ent in ipairs(made) do
 	if IsValid(ent) then ent:Remove() end
 end

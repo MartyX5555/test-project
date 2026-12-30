@@ -488,10 +488,11 @@ function ENT:GetFireDelay(bdata)
 	return interval
 end
 
-function ENT:GetReloadTime(bdata)
+-- reloadBonus: optional, pass the cached one to skip the supply crate search
+function ENT:GetReloadTime(bdata, reloadBonus)
 	local Rack = RackTable[self.Id]
 	local baseReloadMul = (Rack and Rack.reloadmul) or self.ReloadMultiplier or 1
-	local reloadBonus = self:UpdateRefillBonus()
+	reloadBonus = reloadBonus or self:UpdateRefillBonus()
 	local mag = math.max(self.MagSize or self.TotalPorts or 1, 1)
 
 	local effectiveMul = (baseReloadMul - (baseReloadMul - 1) * reloadBonus) / (mag ^ 1.1)
@@ -784,6 +785,9 @@ function ENT:LoadMissile()
 
 		self.ReloadTime = ReloadTime
 		self.ReloadEndTime = CurTime() + ReloadTime
+		self.ReloadProgress = 0
+		self.ReloadLastThink = CurTime()
+		self.ReloadBulletData = BulletData
 		self.CurPort = portId
 	else
 		self.Reloading = false
@@ -857,7 +861,13 @@ function ENT:Think()
 	-- Throttled ammo validation, refill bonus and overlay refresh
 	if Time >= self.TimeDelay then
 		ValidateAmmoCount(self)
-		self:UpdateRefillBonus()
+		local reloadBonus = self:UpdateRefillBonus()
+
+		-- Supply crates coming or going change the reload already in progress
+		if self.Reloading then
+			self.ReloadTime = self:GetReloadTime(self.ReloadBulletData, reloadBonus)
+		end
+
 		self.LoadedAmmo = CountLoadedMissiles(self)
 		self:TriggerWireOutput("Shots Left", self.LoadedAmmo)
 		self:SetNWInt("Ammo", self.LoadedAmmo)
@@ -866,8 +876,15 @@ function ENT:Think()
 		self.TimeDelay = Time + 0.5
 	end
 
-	-- Finish active reload cycle once timer expires
-	if self.Reloading and Time >= self.ReloadEndTime then
+	-- Progress goes from 0 to 1, so the part already loaded is kept when the reload time changes
+	if self.Reloading then
+		self.ReloadProgress = self.ReloadProgress + (Time - self.ReloadLastThink) / self.ReloadTime
+		self.ReloadLastThink = Time
+		self.ReloadEndTime = Time + (1 - self.ReloadProgress) * self.ReloadTime
+	end
+
+	-- Finish active reload cycle once it is fully loaded
+	if self.Reloading and self.ReloadProgress >= 1 then
 		self.Reloading = false
 
 		if not self:CanReload() and HasAmmoOnRack(self) then
