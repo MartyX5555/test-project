@@ -1,6 +1,6 @@
 -- Practice target for missile testing: a drone that orbits, turns side on to a missile coming
 -- for it and drops chaff and flares. Superadmin commands:
---   ace_drone [speed] [evade 0/1] [countermeasures 0/1]
+--   ace_drone [speed] [evade 0/1] [countermeasures 0/1] [heat, 0 = only air friction]
 --   ace_drone_remove
 
 local Config = {
@@ -11,6 +11,7 @@ local Config = {
 	OrbitRadius  = 3000,
 	TurnRate     = 60,		-- degrees per second
 	ClimbRate    = 200,		-- units per second, back to the orbit height
+	Heat         = 500,		-- engine temperature IR seekers read, about that of a turbine
 	ThreatRange  = 15000,	-- missiles closer than this and pointing at the drone are noticed
 	ThreatCone   = 30,		-- degrees off the missile's nose
 	ReactionTime = 0.5,		-- seconds before the drone starts to evade
@@ -200,6 +201,7 @@ function Launch(setup)
 
 	if IsValid(setup.Owner) then ACE.SetEntityOwner(drone, setup.Owner) end
 	ACE.AddEntityToCollector(drone, true)
+	drone.Heat = setup.Heat > 0 and setup.Heat or nil
 
 	Drones[drone] = {
 		Setup = setup,
@@ -221,7 +223,7 @@ function Launch(setup)
 end
 
 -- owner may be nil when spawned from the server console
-function ACE.SpawnTargetDrone(owner, speed, evade, countermeasures)
+function ACE.SpawnTargetDrone(owner, speed, evade, countermeasures, heat)
 	local origin = IsValid(owner) and owner:GetPos() or vector_origin
 	local forward = IsValid(owner) and Flat(owner:GetAimVector()) or Vector(1, 0, 0)
 
@@ -231,7 +233,8 @@ function ACE.SpawnTargetDrone(owner, speed, evade, countermeasures)
 		Centre = origin + forward * Config.Distance + Vector(0, 0, Config.Height),
 		Speed = math.Clamp(speed or Config.Speed, 200, 3000),
 		Evade = evade ~= false,
-		Countermeasures = countermeasures ~= false
+		Countermeasures = countermeasures ~= false,
+		Heat = math.max(heat or Config.Heat, 0)
 	})
 end
 
@@ -242,7 +245,7 @@ end
 concommand.Add("ace_drone", function(ply, _, args)
 	if not Allowed(ply) then return end
 
-	local drone = ACE.SpawnTargetDrone(ply, tonumber(args[1]), args[2] ~= "0", args[3] ~= "0")
+	local drone = ACE.SpawnTargetDrone(ply, tonumber(args[1]), args[2] ~= "0", args[3] ~= "0", tonumber(args[4]))
 	Tell(ply, drone and "drone launched, ace_drone_remove takes it away" or "no room for the drone there, look across open ground")
 end)
 
