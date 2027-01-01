@@ -205,7 +205,7 @@ ACE.RegisterWeapon("9M311 SAM", {										-- id
 	effect           = "Rocket Motor",
 	gunclass         = "SAM",
 	rack             = "1x 9m311",								-- Which rack to spawn this missile on?
-	length           = 215,										-- Used for the physics calculations
+	length           = 253,										-- Used for the physics calculations
 	caliber          = 12,
 	weight           = 71,										-- Don't scale down the weight though!
 	year             = 1982,

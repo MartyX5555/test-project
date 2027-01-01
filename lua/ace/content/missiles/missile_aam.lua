@@ -151,12 +151,12 @@ ACE.RegisterWeapon("AIM-54 AAM", {							-- id
 	effect           = "Rocket Motor Missile1",
 	gunclass         = "AAM",
 	rack             = "1xRK",							-- Which rack to spawn this missile on?
-	length           = 352,
+	length           = 387,
 	caliber          = 38.1,
 	weight           = 463,								-- Don't scale down the weight though!
 	year             = 1974,
 	rofmod           = 0.32,
-	modeldiameter    = 22,86,
+	modeldiameter    = 22.86,
 	bodydiameter     = 15.4, -- If this ordnance has fixed fins. Add this to count the body without finds, to ensure the missile will fit properly on the rack (doesnt affect the ammo dimension)
 
 	round = {

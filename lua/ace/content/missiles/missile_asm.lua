@@ -84,7 +84,7 @@ ACE.RegisterWeapon("AGM-45 ASM", {						-- id
 	effect           = "Rocket Motor Missile1",
 	gunclass         = "ASM",
 	rack             = "1xRK",						-- Which rack to spawn this missile on?
-	length           = 383,
+	length           = 369,
 	caliber          = 20.3,
 	weight           = 177,							-- Don't scale down the weight though!
 	modeldiameter    = 4 * 2.54,					-- in cm
@@ -209,7 +209,7 @@ ACE.RegisterWeapon("AGM-65 ASM", {						-- id
 	effect           = "Rocket Motor Missile1",
 	gunclass         = "ASM",
 	rack             = "1xRK",						-- Which rack to spawn this missile on?
-	length           = 352,
+	length           = 250,
 	caliber          = 30.5,
 	weight           = 300,							-- Don't scale down the weight though!
 	year             = 1974,
