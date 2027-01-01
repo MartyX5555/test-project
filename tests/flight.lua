@@ -92,7 +92,7 @@ local function shot(s)
 	local deadline = CurTime() + 8
 	while CurTime() < deadline do
 		m = rack.MissilePorts[1].Missile
-		if IsValid(m) then rack.ReloadEndTime = 0 end
+		if IsValid(m) then rack.ReloadProgress = 1 end
 		if IsValid(m) and not rack.Reloading and rack.Ready then break end
 		coroutine.yield()
 	end
